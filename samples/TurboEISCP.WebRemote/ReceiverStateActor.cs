@@ -85,7 +85,11 @@ public sealed class ReceiverStateActor : ReceiveActor
     private void HandleDisconnect()
     {
         _eventLoopCts?.Cancel();
-        _connection?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+        _eventLoopCts?.Dispose();
+
+        var old = _connection;
+        if (old is not null)
+            old.DisposeAsync().AsTask().PipeTo(Self);
 
         _connection = null;
         _connectedModel = null;
@@ -175,6 +179,6 @@ public sealed class ReceiverStateActor : ReceiveActor
     {
         _eventLoopCts?.Cancel();
         _eventLoopCts?.Dispose();
-        _connection?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+        _ = _connection?.DisposeAsync();
     }
 }
