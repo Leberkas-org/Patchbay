@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="4.25 4.25 56 56">
+  <title>Patchbay</title>
+  <g transform="translate(-4,-2)">
+    <path d="M22 49 V12 H40 A12 12 0 0 1 40 36" fill="none" stroke="#3b4045" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="33" y="31.5" width="8" height="9" rx="1.5" fill="#47aef8"/>
+    <path d="M33 36 H30" fill="none" stroke="#47aef8" stroke-width="3" stroke-linecap="round"/>
+    <rect x="17.5" y="47" width="9" height="8" rx="1.5" fill="#47aef8"/>
+    <path d="M22 55 V58" fill="none" stroke="#47aef8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

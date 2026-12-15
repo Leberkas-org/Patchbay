@@ -12,6 +12,7 @@
     <Description>Akka.Streams-based eISCP client for Onkyo, Integra, and Pioneer AV receivers</Description>
     <PackageTags>eiscp;onkyo;integra;pioneer;akka;streams;av-receiver</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageProjectUrl>https://github.com/leberkas-org/Patchbay.Eiscp</PackageProjectUrl>
     <RepositoryUrl>https://github.com/leberkas-org/Patchbay.Eiscp</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -20,6 +21,10 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\branding\icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Patchbay.Eiscp.Tests" />
