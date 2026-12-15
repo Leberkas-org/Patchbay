@@ -13,6 +13,8 @@
     <PackageTags>eiscp;onkyo;integra;pioneer;akka;streams;av-receiver</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddPackageReadme</TargetsForTfmSpecificContentInPackage>
     <PackageProjectUrl>https://github.com/leberkas-org/Patchbay.Eiscp</PackageProjectUrl>
     <RepositoryUrl>https://github.com/leberkas-org/Patchbay.Eiscp</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -79,6 +81,21 @@
           DependsOnTargets="RunEiscpGenerator">
     <ItemGroup>
       <Compile Include="$(GeneratedSourcesDir)\**\*.cs" />
+    </ItemGroup>
+  </Target>
+
+  <!-- nuget.org renders neither HTML nor relative images: swap the repo README's
+       <picture> logo block for a Markdown image hosted on raw.githubusercontent.com -->
+  <Target Name="AddPackageReadme">
+    <PropertyGroup>
+      <_RepoReadme>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\README.md'))</_RepoReadme>
+      <_PackageReadme>$([System.Text.RegularExpressions.Regex]::Replace($(_RepoReadme), '(?s)^\x3Cp align="center"\x3E.*?\x3C/p\x3E', '![Patchbay EISCP](https://raw.githubusercontent.com/Leberkas-org/Patchbay.Eiscp/master/branding/logo.png)'))</_PackageReadme>
+      <_PackageReadmePath>$(IntermediateOutputPath)package\README.md</_PackageReadmePath>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)package" />
+    <WriteLinesToFile File="$(_PackageReadmePath)" Lines="$([MSBuild]::Escape($(_PackageReadme)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_PackageReadmePath)" PackagePath="\" />
     </ItemGroup>
   </Target>
 

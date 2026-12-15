@@ -92,7 +92,7 @@ await receiver.Commands.WriteAsync(new RawEiscpCommand("PWR", "QSTN"));
 
 ## Sample
 
-[`samples/Patchbay.Eiscp.WebRemote`](samples/Patchbay.Eiscp.WebRemote) is a Blazor web remote showing power, input, volume and music controls, a command browser and a live protocol log.
+[`samples/Patchbay.Eiscp.WebRemote`](https://github.com/Leberkas-org/Patchbay.Eiscp/tree/master/samples/Patchbay.Eiscp.WebRemote) is a Blazor web remote showing power, input, volume and music controls, a command browser and a live protocol log.
 
 ## License
 
