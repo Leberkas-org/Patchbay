@@ -1,8 +1,8 @@
-# TurboEISCP
+# Patchbay.Eiscp
 
 An Akka.Streams-based .NET client for the **eISCP** (Ethernet Integra Serial Communication Protocol) used by Onkyo, Integra, and Pioneer AV receivers.
 
-Sibling library to `turboModbus`, `turboMQTT`, `turboHTTP`, and the Loxone client. Same architectural philosophy: framed wire protocol → `BidiFlow` over a transport → strongly-typed command/event model on top.
+Sibling library to `Patchbay.Modbus`, `Patchbay.Mqtt`, `Patchbay.Http`, and the Loxone client. Same architectural philosophy: framed wire protocol → `BidiFlow` over a transport → strongly-typed command/event model on top.
 
 ---
 
@@ -31,7 +31,7 @@ Reference command catalog: [`eiscp-commands.yaml`](https://github.com/miracle2k/
 - **Vertical slicing.** Folders group by feature/capability, not by technical layer. No `Services/`, `Repositories/`, `Models/` bullshit-bingo folders. A feature owns its types, its tests, and its docs.
 - **Microsoft-style namespacing.** Namespaces match the layout `Microsoft.Extensions.*` libraries use: one root namespace per assembly, sub-namespaces only when a feature genuinely warrants it. File location ↔ namespace ↔ feature.
 - **Public API is small.** Most types are `internal`. The library surface area is `IOnkyoClientFactory`, `IOnkyoConnection`, the generated command/event types, and the DI extension method. Nothing else.
-- **Generated code is invisible to consumers.** Nobody pulls YamlDotNet transitively. Generator output is plain C# compiled into `TurboEISCP`.
+- **Generated code is invisible to consumers.** Nobody pulls YamlDotNet transitively. Generator output is plain C# compiled into `Patchbay.Eiscp`.
 
 ---
 
@@ -138,13 +138,13 @@ Implemented as a `Sink` over `Events` that completes on the first matching event
 
 ## Solution layout
 
-Vertical slicing throughout. Each top-level folder under `TurboEISCP/` is a **feature** owned end-to-end: its types, its internals, its tests in the mirror location.
+Vertical slicing throughout. Each top-level folder under `Patchbay.Eiscp/` is a **feature** owned end-to-end: its types, its internals, its tests in the mirror location.
 
 ```
-TurboEISCP.sln
+Patchbay.Eiscp.sln
 ├── src/
-│   ├── TurboEISCP/
-│   │   ├── TurboEISCP.csproj
+│   ├── Patchbay.Eiscp/
+│   │   ├── Patchbay.Eiscp.csproj
 │   │   ├── Framing/                      # feature: wire format
 │   │   │   ├── OnkyoMessage.cs
 │   │   │   ├── EiscpDecoder.cs
@@ -169,11 +169,11 @@ TurboEISCP.sln
 │   │   │   └── (generated files merged in by MSBuild)
 │   │   ├── RequestResponse/              # feature: SendAndAwaitAsync helper
 │   │   │   └── OnkyoConnectionExtensions.cs
-│   │   └── DependencyInjection/          # feature: AddTurboEISCP()
-│   │       └── TurboEISCPServiceCollectionExtensions.cs
+│   │   └── DependencyInjection/          # feature: AddPatchbayEiscp()
+│   │       └── PatchbayEiscpServiceCollectionExtensions.cs
 │   │
-│   └── TurboEISCP.Generator/
-│       ├── TurboEISCP.Generator.csproj
+│   └── Patchbay.Eiscp.Generator/
+│       ├── Patchbay.Eiscp.Generator.csproj
 │       ├── Program.cs                    # CLI entrypoint — `fetch` and `generate` verbs
 │       ├── Fetching/                     # feature: pull YAML from upstream, verify hash
 │       │   ├── YamlFetcher.cs
@@ -192,7 +192,7 @@ TurboEISCP.sln
 │           └── ParserEmitter.cs
 │
 └── test/
-    ├── TurboEISCP.Tests/
+    ├── Patchbay.Eiscp.Tests/
     │   ├── Framing/                      # tests live next to feature
     │   │   └── EiscpDecoderTests.cs
     │   ├── Connection/
@@ -201,7 +201,7 @@ TurboEISCP.sln
     │   │   └── EiscpDiscoveryTests.cs
     │   └── RequestResponse/
     │       └── SendAndAwaitTests.cs
-    └── TurboEISCP.Generator.Tests/
+    └── Patchbay.Eiscp.Generator.Tests/
         ├── Fetching/
         │   └── LockfileTests.cs
         ├── Reading/
@@ -217,13 +217,13 @@ TurboEISCP.sln
 Following the `Microsoft.Extensions.*` style: namespace = assembly root + feature folder, no deeper unless a feature *genuinely* subdivides.
 
 ```csharp
-// File: src/TurboEISCP/Framing/EiscpDecoder.cs
-namespace TurboEISCP.Framing;
+// File: src/Patchbay.Eiscp/Framing/EiscpDecoder.cs
+namespace Patchbay.Eiscp.Framing;
 
-// File: src/TurboEISCP/Connection/OnkyoConnection.cs
-namespace TurboEISCP.Connection;
+// File: src/Patchbay.Eiscp/Connection/OnkyoConnection.cs
+namespace Patchbay.Eiscp.Connection;
 
-// File: src/TurboEISCP/DependencyInjection/TurboEISCPServiceCollectionExtensions.cs
+// File: src/Patchbay.Eiscp/DependencyInjection/PatchbayEiscpServiceCollectionExtensions.cs
 namespace Microsoft.Extensions.DependencyInjection;  // by convention — DI extensions go here so they show up on IServiceCollection without an extra using
 ```
 
@@ -233,7 +233,7 @@ The DI namespace deliberately lives under `Microsoft.Extensions.DependencyInject
 
 ## The generator project
 
-`TurboEISCP.Generator` is a standard .NET console app, not a Roslyn source generator. Rationale:
+`Patchbay.Eiscp.Generator` is a standard .NET console app, not a Roslyn source generator. Rationale:
 
 - Full freedom to depend on YamlDotNet (Roslyn source generators can't take arbitrary NuGet deps without pain)
 - Trivial to debug — just run the EXE
@@ -251,14 +251,14 @@ Plus one developer-only verb:
 
 ```bash
 # Day-to-day — happens automatically as part of the build
-dotnet run --project src/TurboEISCP.Generator -- fetch
-dotnet run --project src/TurboEISCP.Generator -- generate ./obj/generated
+dotnet run --project src/Patchbay.Eiscp.Generator -- fetch
+dotnet run --project src/Patchbay.Eiscp.Generator -- generate ./obj/generated
 
 # When you want to update to latest upstream
-dotnet run --project src/TurboEISCP.Generator -- update
+dotnet run --project src/Patchbay.Eiscp.Generator -- update
 ```
 
-The generated files end up in `obj/generated/` and become part of the `TurboEISCP` compilation via a `<Compile Include>` glob set up in the `BeforeTargets="CoreCompile"` chain.
+The generated files end up in `obj/generated/` and become part of the `Patchbay.Eiscp` compilation via a `<Compile Include>` glob set up in the `BeforeTargets="CoreCompile"` chain.
 
 ### Lockfile format
 
@@ -280,7 +280,7 @@ Checked into source control. The YAML itself is **not** — it's a build artifac
 - Network failure during `fetch` is a hard error with a clear message ("can't reach github.com — are you offline?"). No silent fallbacks.
 - SHA256 mismatch is a hard error too. Either the lockfile is wrong or someone tampered with the download.
 
-### MSBuild wiring (in `TurboEISCP.csproj`)
+### MSBuild wiring (in `Patchbay.Eiscp.csproj`)
 
 The library project chains two generator invocations before `CoreCompile`: first `fetch`, then `generate`.
 
@@ -289,8 +289,8 @@ The library project chains two generator invocations before `CoreCompile`: first
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <GeneratorDir>$(MSBuildThisFileDirectory)..\TurboEISCP.Generator</GeneratorDir>
-    <GeneratorProject>$(GeneratorDir)\TurboEISCP.Generator.csproj</GeneratorProject>
+    <GeneratorDir>$(MSBuildThisFileDirectory)..\Patchbay.Eiscp.Generator</GeneratorDir>
+    <GeneratorProject>$(GeneratorDir)\Patchbay.Eiscp.Generator.csproj</GeneratorProject>
     <LockfilePath>$(GeneratorDir)\Fetching\eiscp-commands.lock.json</LockfilePath>
     <EiscpYamlPath>$(IntermediateOutputPath)eiscp-commands.yaml</EiscpYamlPath>
     <GeneratedSourcesDir>$(IntermediateOutputPath)generated</GeneratedSourcesDir>
@@ -337,7 +337,7 @@ The library project chains two generator invocations before `CoreCompile`: first
 
 Key flags:
 
-- `ReferenceOutputAssembly="false"` — generator DLL is *not* a runtime dep of `TurboEISCP`. Consumers don't pull YamlDotNet (or `HttpClient` plumbing) transitively.
+- `ReferenceOutputAssembly="false"` — generator DLL is *not* a runtime dep of `Patchbay.Eiscp`. Consumers don't pull YamlDotNet (or `HttpClient` plumbing) transitively.
 - `Inputs`/`Outputs` on each target — incremental build. Fetch re-runs only when the lockfile changes; generation re-runs only when the YAML changes.
 - `.generated.marker` file — MSBuild's incremental check needs a concrete output file. Marker is the cheapest way.
 - `--no-build` in the Exec — the `ProjectReference` already built the generator; don't re-build inside the build.
@@ -367,12 +367,12 @@ For development ergonomics while iterating on emitters:
 
 ```bash
 # Fetch once
-dotnet run --project src/TurboEISCP.Generator -- fetch \
-  --lockfile src/TurboEISCP.Generator/Fetching/eiscp-commands.lock.json \
+dotnet run --project src/Patchbay.Eiscp.Generator -- fetch \
+  --lockfile src/Patchbay.Eiscp.Generator/Fetching/eiscp-commands.lock.json \
   --output ./tmp/eiscp-commands.yaml
 
 # Generate as many times as you want, no network needed
-dotnet run --project src/TurboEISCP.Generator -- generate \
+dotnet run --project src/Patchbay.Eiscp.Generator -- generate \
   --yaml ./tmp/eiscp-commands.yaml \
   --output ./tmp/generated
 ```
@@ -383,7 +383,7 @@ Lets you eyeball generator output without a full library rebuild while iterating
 
 ### Build-order gotcha
 
-On the *very first* build after a clean checkout, IDEs (VS, Rider) occasionally try to compile `TurboEISCP` before the generator project's DLL exists. A second build fixes it. Worth knowing but not worth working around until it actually bites.
+On the *very first* build after a clean checkout, IDEs (VS, Rider) occasionally try to compile `Patchbay.Eiscp` before the generator project's DLL exists. A second build fixes it. Worth knowing but not worth working around until it actually bites.
 
 ---
 
@@ -407,7 +407,7 @@ Generator emits one file per command into `obj/generated/Commands/` and `obj/gen
 
 ```csharp
 // Generated from: MVL command in main zone
-namespace TurboEISCP.Commands;
+namespace Patchbay.Eiscp.Commands;
 
 /// <summary>
 /// Master Volume — sets the main-zone master volume level.
@@ -428,7 +428,7 @@ public sealed record MasterVolumeQuery : IOnkyoCommand
 
 ```csharp
 // Generated from: MVL events
-namespace TurboEISCP.Events;
+namespace Patchbay.Eiscp.Events;
 
 public sealed record MasterVolumeChanged(int Level) : IOnkyoEvent
 {
@@ -451,7 +451,7 @@ Plus one central dispatch file:
 
 ```csharp
 // Generated
-namespace TurboEISCP.Events;
+namespace Patchbay.Eiscp.Events;
 
 internal static partial class OnkyoEventParser
 {
@@ -477,13 +477,13 @@ internal static partial class OnkyoEventParser
 
 ## Testing strategy
 
-Two tiers in `TurboEISCP.Generator.Tests`:
+Two tiers in `Patchbay.Eiscp.Generator.Tests`:
 
 **Unit tests** on emitter classes — given a parsed `CommandSpec`, does `CommandEmitter` produce the expected string? Plain string-equals tests, no MSBuild involved.
 
 **Snapshot tests** on the full pipeline — feed the real YAML in, run the full generator, compare output tree against checked-in snapshots. [Verify.NET](https://github.com/VerifyTests/Verify) does this well; when you intentionally change emit logic, you accept the new snapshot in one command and the diff in the PR is exactly the generated code change.
 
-`TurboEISCP.Tests` tests the runtime library against a fake `Tcp.OutgoingConnection` flow — feed in pre-baked `ByteString` frames, assert the typed events that come out.
+`Patchbay.Eiscp.Tests` tests the runtime library against a fake `Tcp.OutgoingConnection` flow — feed in pre-baked `ByteString` frames, assert the typed events that come out.
 
 ---
 
@@ -492,7 +492,7 @@ Two tiers in `TurboEISCP.Generator.Tests`:
 1. **Frame terminator handling.** Different firmware versions use `\r`, `\r\n`, or `\x1a`. The decoder reads via length field so this doesn't strictly matter inbound, but the encoder needs to pick one. Default to `\r\n`; make it configurable per `OnkyoEndpoint`.
 2. **Per-model gating.** The YAML has compatibility flags per command per model. Enforce at compile time (huge generic explosion) or at runtime with a warning channel? Lean toward runtime — keeps the generated API flat.
 3. **Zone modeling.** The generator should emit an `IZone` abstraction so consumers can write zone-generic code. Need to decide if zone is a type parameter or a property.
-4. **Akka.NET vs. just Akka.Streams.** Decide whether `TurboEISCP` takes an `ActorSystem` dependency or only `IMaterializer`. Match whatever `turboModbus` does.
+4. **Akka.NET vs. just Akka.Streams.** Decide whether `Patchbay.Eiscp` takes an `ActorSystem` dependency or only `IMaterializer`. Match whatever `Patchbay.Modbus` does.
 
 ---
 
@@ -506,4 +506,4 @@ Two tiers in `TurboEISCP.Generator.Tests`:
 
 ## Naming notes
 
-`TurboEISCP` chosen over `turboOnkyo` because eISCP is the actual protocol and is shared by Onkyo, Integra, and Pioneer receivers. Naming after the protocol (like `turboModbus`, `turboMQTT`) keeps scoping honest and consistent with the rest of the family.
+`Patchbay.Eiscp` chosen over `Patchbay.Onkyo` because eISCP is the actual protocol and is shared by Onkyo, Integra, and Pioneer receivers. Naming after the protocol (like `Patchbay.Modbus`, `Patchbay.Mqtt`) keeps scoping honest and consistent with the rest of the family.

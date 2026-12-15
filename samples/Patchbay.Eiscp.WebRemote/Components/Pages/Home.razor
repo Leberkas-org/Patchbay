@@ -1,0 +1,131 @@
+@page "/"
+@using System.Net
+@using Patchbay.Eiscp.Connection
+@inject ReceiverStateService Receiver
+@implements IDisposable
+@rendermode InteractiveServer
+
+<PageTitle>Patchbay.Eiscp Remote</PageTitle>
+
+@if (!Receiver.Current.IsConnected)
+{
+    <div class="container mt-4" style="max-width: 500px;">
+        <h3>Connect to Receiver</h3>
+
+        @if (_discovering)
+        {
+            <div class="d-flex align-items-center gap-2 my-3">
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+                <span>Discovering receivers on the network...</span>
+            </div>
+        }
+        else if (_endpoints.Count > 0)
+        {
+            <div class="list-group my-3">
+                @foreach (var ep in _endpoints)
+                {
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                            @onclick="() => Connect(ep)">
+                        <div>
+                            <strong>@(ep.Model ?? "Unknown")</strong>
+                            <br /><small class="text-muted">@ep.Address:@ep.Port</small>
+                        </div>
+                    </button>
+                }
+            </div>
+        }
+        else if (_discoveryDone)
+        {
+            <div class="alert alert-info my-3">No receivers found on the network.</div>
+        }
+
+        <hr />
+        <h5>Manual Connection</h5>
+        <div class="input-group mb-3">
+            <input type="text" class="form-control" placeholder="IP Address (e.g. 192.168.1.50)"
+                   @bind="_manualIp" @bind:event="oninput" />
+            <button class="btn btn-primary" @onclick="ConnectManual" disabled="@string.IsNullOrWhiteSpace(_manualIp)">
+                Connect
+            </button>
+        </div>
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-danger">@_error</div>
+        }
+
+        @if (!_discovering)
+        {
+            <button class="btn btn-outline-secondary btn-sm" @onclick="Discover">Re-scan Network</button>
+        }
+    </div>
+}
+else
+{
+    <ReceiverControl />
+}
+
+@code {
+    private List<EiscpEndpoint> _endpoints = [];
+    private bool _discovering;
+    private bool _discoveryDone;
+    private string _manualIp = "";
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        Receiver.StateChanged += OnStateChanged;
+        if (!Receiver.Current.IsConnected)
+            _ = Discover();
+    }
+
+    private async Task Discover()
+    {
+        _discovering = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            var found = await Receiver.DiscoverAsync();
+            _endpoints = found.ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Discovery failed: {ex.Message}";
+        }
+        finally
+        {
+            _discovering = false;
+            _discoveryDone = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Connect(EiscpEndpoint endpoint)
+    {
+        _error = null;
+        Receiver.Connect(endpoint);
+    }
+
+    private void ConnectManual()
+    {
+        if (!IPAddress.TryParse(_manualIp.Trim(), out var ip))
+        {
+            _error = "Invalid IP address.";
+            return;
+        }
+
+        Connect(new EiscpEndpoint(ip));
+    }
+
+    private void OnStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Receiver.StateChanged -= OnStateChanged;
+    }
+}

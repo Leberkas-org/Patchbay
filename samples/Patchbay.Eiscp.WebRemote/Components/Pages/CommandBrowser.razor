@@ -1,0 +1,444 @@
+@page "/commands"
+@using Patchbay.Eiscp
+@using Patchbay.Eiscp.Commands
+@inject ReceiverStateService Receiver
+@implements IDisposable
+@rendermode InteractiveServer
+
+<PageTitle>Commands</PageTitle>
+
+<div class="cmd">
+    <div class="cmd-header">
+        <h3 class="cmd-title">Commands</h3>
+        <span class="cmd-meta">@FilteredCommands.Count() / @CommandCatalog.All.Count</span>
+    </div>
+
+    <!-- Search -->
+    <input type="text" class="cmd-search" placeholder="Search code, name, or description..."
+           @bind="_search" @bind:event="oninput" />
+
+    <!-- Model filter -->
+    <div class="cmd-model-row">
+        <select class="cmd-select" @bind="_selectedModel">
+            <option value="">All models</option>
+            @foreach (var model in CommandCatalog.AllModels)
+            {
+                <option value="@model">@model</option>
+            }
+        </select>
+        @if (Receiver.Current.IsConnected && !string.IsNullOrEmpty(Receiver.Current.ConnectedModel))
+        {
+            <button class="cmd-btn cmd-btn-accent" @onclick="FilterToConnected">
+                @Receiver.Current.ConnectedModel
+            </button>
+        }
+    </div>
+
+    <!-- Zone filter -->
+    <div class="cmd-zones">
+        <button class="cmd-zone @(_selectedZone is null ? "active" : "")"
+                @onclick="() => _selectedZone = null">ALL</button>
+        @foreach (var zone in _zones)
+        {
+            <button class="cmd-zone @(_selectedZone == zone ? "active" : "")"
+                    @onclick="() => _selectedZone = zone">@zone.ToUpperInvariant()</button>
+        }
+    </div>
+
+    <!-- Command list -->
+    <div class="cmd-list">
+        @foreach (var cmd in FilteredCommands)
+        {
+            <div class="cmd-item @(_expanded.Contains(cmd.Code) ? "open" : "")">
+                <div class="cmd-item-header" @onclick="() => Toggle(cmd.Code)">
+                    <code class="cmd-code">@cmd.Code</code>
+                    <span class="cmd-name">@cmd.Name</span>
+                    <span class="cmd-badge">@cmd.Zone</span>
+                    <span class="cmd-chevron">@(_expanded.Contains(cmd.Code) ? "▲" : "▼")</span>
+                </div>
+
+                @if (_expanded.Contains(cmd.Code))
+                {
+                    <div class="cmd-item-body">
+                        <p class="cmd-desc">@cmd.Description</p>
+
+                        @foreach (var val in cmd.Values)
+                        {
+                            <div class="cmd-val-row">
+                                @if (val.IsQuery)
+                                {
+                                    <button class="cmd-btn cmd-btn-query"
+                                            @onclick="() => SendCommand(cmd.Code, val.Key)"
+                                            disabled="@(!Receiver.Current.IsConnected)">
+                                        QSTN
+                                    </button>
+                                    <span class="cmd-val-desc">@val.Description</span>
+                                }
+                                else if (val.IsRange)
+                                {
+                                    var key = RangeKey(cmd.Code, val.Key);
+                                    _rangeInputs.TryAdd(key, val.RangeMin ?? 0);
+                                    <div class="cmd-range-group">
+                                        <input type="number" class="cmd-input-num" min="@val.RangeMin" max="@val.RangeMax"
+                                               @bind="_rangeInputs[key]" />
+                                        <button class="cmd-btn"
+                                                @onclick="() => SendRange(cmd.Code, val.Key)"
+                                                disabled="@(!Receiver.Current.IsConnected)">
+                                            ▶
+                                        </button>
+                                    </div>
+                                    <span class="cmd-val-desc">@val.Description</span>
+                                }
+                                else
+                                {
+                                    <button class="cmd-btn"
+                                            @onclick="() => SendCommand(cmd.Code, val.Key)"
+                                            disabled="@(!Receiver.Current.IsConnected)">
+                                        @val.Key
+                                    </button>
+                                    <span class="cmd-val-names">
+                                        @if (val.Names.Count > 0)
+                                        {
+                                            @string.Join(", ", val.Names)
+                                        }
+                                    </span>
+                                    <span class="cmd-val-desc">@val.Description</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (!FilteredCommands.Any())
+        {
+            <div class="cmd-empty">No commands match your filter.</div>
+        }
+    </div>
+</div>
+
+<style>
+    .cmd {
+        padding: 16px;
+        font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+        max-width: 900px;
+    }
+
+    .cmd-header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .cmd-title {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #e0e0e0;
+        margin: 0;
+    }
+
+    .cmd-meta {
+        font-size: 11px;
+        color: #666;
+        letter-spacing: 1px;
+    }
+
+    /* ── Search ── */
+    .cmd-search {
+        width: 100%;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 13px;
+        background: #1a1a1a;
+        border: 1px solid #3c3c3c;
+        border-radius: 4px;
+        color: #d4d4d4;
+        outline: none;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+        transition: border-color 0.15s;
+    }
+    .cmd-search:focus { border-color: #5b8bf5; }
+    .cmd-search::placeholder { color: #666; }
+
+    /* ── Model row ── */
+    .cmd-model-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .cmd-select {
+        flex: 1;
+        padding: 8px 12px;
+        font-family: inherit;
+        font-size: 12px;
+        background: #1a1a1a;
+        border: 1px solid #3c3c3c;
+        border-radius: 4px;
+        color: #d4d4d4;
+        outline: none;
+        cursor: pointer;
+    }
+    .cmd-select:focus { border-color: #5b8bf5; }
+
+    /* ── Zones ── */
+    .cmd-zones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 16px;
+    }
+
+    .cmd-zone {
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        border: 1px solid #3c3c3c;
+        border-radius: 3px;
+        background: transparent;
+        color: #888;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .cmd-zone:hover { color: #ccc; border-color: #555; }
+    .cmd-zone.active {
+        color: #e0e0e0;
+        border-color: #7aa4f7;
+        background: rgba(122, 164, 247, 0.1);
+    }
+
+    /* ── Buttons ── */
+    .cmd-btn {
+        font-family: inherit;
+        font-size: 11px;
+        letter-spacing: 1px;
+        padding: 7px 14px;
+        border: 1px solid #3c3c3c;
+        border-radius: 4px;
+        background: transparent;
+        color: #aaa;
+        cursor: pointer;
+        transition: all 0.15s;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    .cmd-btn:hover:not([disabled]) { color: #e0e0e0; border-color: #666; }
+    .cmd-btn[disabled] { opacity: 0.3; cursor: default; }
+
+    .cmd-btn-accent {
+        color: #7aa4f7;
+        border-color: #3a4a6c;
+    }
+    .cmd-btn-accent:hover { color: #a0c0ff; border-color: #5b8bf5; }
+
+    .cmd-btn-query {
+        color: #5ee07a;
+        border-color: #2a4a32;
+    }
+    .cmd-btn-query:hover:not([disabled]) { color: #80f0a0; border-color: #5ee07a; }
+
+    /* ── Command list ── */
+    .cmd-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .cmd-item {
+        border: 1px solid #2a2a2e;
+        border-radius: 4px;
+        overflow: hidden;
+        transition: border-color 0.15s;
+    }
+    .cmd-item.open { border-color: #3c3c3c; }
+
+    .cmd-item-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: background 0.1s;
+    }
+    .cmd-item-header:hover { background: rgba(255,255,255,0.02); }
+
+    .cmd-code {
+        font-weight: 700;
+        color: #7aa4f7;
+        min-width: 36px;
+        font-size: 13px;
+    }
+
+    .cmd-name {
+        color: #bbb;
+        font-size: 12px;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cmd-badge {
+        font-size: 9px;
+        letter-spacing: 1px;
+        padding: 2px 6px;
+        border: 1px solid #3c3c3c;
+        border-radius: 3px;
+        color: #777;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    .cmd-chevron {
+        color: #555;
+        font-size: 10px;
+        flex-shrink: 0;
+    }
+
+    /* ── Expanded body ── */
+    .cmd-item-body {
+        padding: 8px 14px 14px;
+        border-top: 1px solid #2a2a2e;
+        background: rgba(0,0,0,0.15);
+    }
+
+    .cmd-desc {
+        font-size: 11px;
+        color: #888;
+        margin: 0 0 10px;
+        line-height: 1.5;
+    }
+
+    .cmd-val-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        flex-wrap: wrap;
+    }
+
+    .cmd-val-names {
+        font-size: 11px;
+        color: #aaa;
+    }
+
+    .cmd-val-desc {
+        font-size: 10px;
+        color: #666;
+        min-width: 0;
+    }
+
+    .cmd-range-group {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    .cmd-input-num {
+        width: 70px;
+        padding: 6px 8px;
+        font-family: inherit;
+        font-size: 12px;
+        background: #1a1a1a;
+        border: 1px solid #3c3c3c;
+        border-radius: 4px;
+        color: #d4d4d4;
+        outline: none;
+    }
+    .cmd-input-num:focus { border-color: #5b8bf5; }
+
+    .cmd-empty {
+        padding: 32px;
+        text-align: center;
+        color: #555;
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    /* ── Mobile ── */
+    @@media (max-width: 640px) {
+        .cmd { padding: 10px; }
+        .cmd-name { font-size: 11px; }
+        .cmd-val-desc { display: none; }
+        .cmd-model-row { flex-direction: column; }
+    }
+</style>
+
+@code {
+    private string _search = "";
+    private string? _selectedZone;
+    private string _selectedModel = "";
+    private readonly HashSet<string> _expanded = [];
+    private readonly Dictionary<string, int> _rangeInputs = [];
+
+    private List<string> _zones = [];
+
+    private IEnumerable<CommandCatalog.CommandInfo> FilteredCommands =>
+        CommandCatalog.All
+            .Where(c => _selectedZone is null || c.Zone == _selectedZone)
+            .Where(c => string.IsNullOrEmpty(_search) ||
+                        c.Code.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                        c.Name.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                        c.Description.Contains(_search, StringComparison.OrdinalIgnoreCase))
+            .Where(c => string.IsNullOrEmpty(_selectedModel) || CommandSupportsModel(c, _selectedModel));
+
+    protected override void OnInitialized()
+    {
+        _zones = CommandCatalog.All.Select(c => c.Zone).Distinct().ToList();
+        Receiver.StateChanged += OnStateChanged;
+
+        if (Receiver.Current.IsConnected && !string.IsNullOrEmpty(Receiver.Current.ConnectedModel))
+            _selectedModel = Receiver.Current.ConnectedModel;
+    }
+
+    private static bool CommandSupportsModel(CommandCatalog.CommandInfo cmd, string model)
+    {
+        return cmd.Values.Any(v =>
+        {
+            if (string.IsNullOrEmpty(v.ModelSet)) return false;
+            return CommandCatalog.ModelSets.TryGetValue(v.ModelSet, out var models) &&
+                   models.Contains(model);
+        });
+    }
+
+    private void FilterToConnected()
+    {
+        _selectedModel = Receiver.Current.ConnectedModel ?? "";
+    }
+
+    private void Toggle(string code)
+    {
+        if (!_expanded.Remove(code))
+            _expanded.Add(code);
+    }
+
+    private void SendCommand(string code, string parameter)
+    {
+        Receiver.SendRaw(code, parameter);
+    }
+
+    private void SendRange(string code, string rangeKey)
+    {
+        if (_rangeInputs.TryGetValue(RangeKey(code, rangeKey), out var value))
+            Receiver.SendRaw(code, value.ToString("X2"));
+    }
+
+    private static string RangeKey(string code, string valKey) => $"{code}_{valKey}";
+
+    private void OnStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Receiver.StateChanged -= OnStateChanged;
+    }
+}

@@ -2,7 +2,7 @@ services:
   web-remote:
     build:
       context: .
-      dockerfile: samples/TurboEISCP.WebRemote/Dockerfile
+      dockerfile: samples/Patchbay.Eiscp.WebRemote/Dockerfile
     ports:
       - "5289:5289"
     network_mode: host

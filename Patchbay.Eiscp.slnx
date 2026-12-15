@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Patchbay.Eiscp/Patchbay.Eiscp.csproj" />
+    <Project Path="src/Patchbay.Eiscp.Generator/Patchbay.Eiscp.Generator.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Patchbay.Eiscp.WebRemote/Patchbay.Eiscp.WebRemote.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Patchbay.Eiscp.Tests/Patchbay.Eiscp.Tests.csproj" />
+    <Project Path="test/Patchbay.Eiscp.Generator.Tests/Patchbay.Eiscp.Generator.Tests.csproj" />
+  </Folder>
+</Solution>

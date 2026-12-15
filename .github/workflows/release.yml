@@ -20,4 +20,4 @@ jobs:
         id: release
         with:
           release-type: simple
-          package-name: TurboEISCP
+          package-name: Patchbay.Eiscp
