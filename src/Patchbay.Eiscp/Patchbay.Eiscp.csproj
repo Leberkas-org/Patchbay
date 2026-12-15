@@ -52,7 +52,7 @@
           Condition="'$(SkipEiscpGeneration)' != 'true'"
           Inputs="$(LockfilePath);@(GeneratorTool)"
           Outputs="$(EiscpYamlPath)">
-    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; --no-build -- fetch --lockfile &quot;$(LockfilePath)&quot; --output &quot;$(EiscpYamlPath)&quot;" />
+    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -c $(Configuration) --no-build -- fetch --lockfile &quot;$(LockfilePath)&quot; --output &quot;$(EiscpYamlPath)&quot;" />
   </Target>
 
   <!-- Step 2: generate C# from the YAML -->
@@ -63,7 +63,7 @@
           Inputs="$(EiscpYamlPath);@(GeneratorTool)"
           Outputs="$(GeneratedSourcesDir)\.generated.marker">
     <MakeDir Directories="$(GeneratedSourcesDir)" />
-    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; --no-build -- generate --yaml &quot;$(EiscpYamlPath)&quot; --output &quot;$(GeneratedSourcesDir)&quot;" />
+    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -c $(Configuration) --no-build -- generate --yaml &quot;$(EiscpYamlPath)&quot; --output &quot;$(GeneratedSourcesDir)&quot;" />
     <Touch Files="$(GeneratedSourcesDir)\.generated.marker" AlwaysCreate="true" />
   </Target>
 
