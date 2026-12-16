@@ -1,32 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <RootNamespace>Patchbay.Eiscp</RootNamespace>
-
+    <IsPackable>true</IsPackable>
     <PackageId>Patchbay.Eiscp</PackageId>
     <Version>0.1.0</Version>
-    <Authors>leberkas-org</Authors>
     <Description>Akka.Streams-based eISCP client for Onkyo, Integra, and Pioneer AV receivers</Description>
     <PackageTags>eiscp;onkyo;integra;pioneer;akka;streams;av-receiver</PackageTags>
-    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageIcon>icon.png</PackageIcon>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddPackageReadme</TargetsForTfmSpecificContentInPackage>
-    <PackageProjectUrl>https://github.com/leberkas-org/Patchbay.Eiscp</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/leberkas-org/Patchbay.Eiscp</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="..\..\branding\icon.png" Pack="true" PackagePath="\" Visible="false" />
-  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Patchbay.Eiscp.Tests" />
@@ -41,8 +22,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Akka.Streams" Version="1.5.68" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.*" />
+    <PackageReference Include="Akka.Streams" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
   <!-- Build the generator first; do not reference its DLL at runtime -->
@@ -81,21 +62,6 @@
           DependsOnTargets="RunEiscpGenerator">
     <ItemGroup>
       <Compile Include="$(GeneratedSourcesDir)\**\*.cs" />
-    </ItemGroup>
-  </Target>
-
-  <!-- nuget.org renders neither HTML nor relative images: swap the repo README's
-       <picture> logo block for a Markdown image hosted on raw.githubusercontent.com -->
-  <Target Name="AddPackageReadme">
-    <PropertyGroup>
-      <_RepoReadme>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\README.md'))</_RepoReadme>
-      <_PackageReadme>$([System.Text.RegularExpressions.Regex]::Replace($(_RepoReadme), '(?s)^\x3Cp align="center"\x3E.*?\x3C/p\x3E', '![Patchbay EISCP](https://raw.githubusercontent.com/Leberkas-org/Patchbay.Eiscp/master/branding/logo.png)'))</_PackageReadme>
-      <_PackageReadmePath>$(IntermediateOutputPath)package\README.md</_PackageReadmePath>
-    </PropertyGroup>
-    <MakeDir Directories="$(IntermediateOutputPath)package" />
-    <WriteLinesToFile File="$(_PackageReadmePath)" Lines="$([MSBuild]::Escape($(_PackageReadme)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <TfmSpecificPackageFile Include="$(_PackageReadmePath)" PackagePath="\" />
     </ItemGroup>
   </Target>
 

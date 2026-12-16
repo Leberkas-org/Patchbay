@@ -39,7 +39,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore Patchbay.Eiscp.slnx
+        run: dotnet restore Patchbay.slnx
 
       - name: Pack
         run: dotnet pack src/Patchbay.Eiscp/Patchbay.Eiscp.csproj -c Release -p:Version=${{ needs.release-please.outputs.version }} --no-restore -o ./artifacts

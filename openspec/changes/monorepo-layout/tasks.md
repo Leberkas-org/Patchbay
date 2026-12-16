@@ -2,20 +2,20 @@
 
 ## 1. Prepare
 
-- [ ] 1.1 Create branch `monorepo` from `master`; verify `git status` is clean and the solution builds and tests pass in Release before any change
-- [ ] 1.2 Record each library's resolved dependencies (`dotnet list package --include-transitive` per project in all three repos) into a scratch file for the later comparison; verify the file lists Akka.Streams 1.5.68 for all three
+- [x] 1.1 Create branch `monorepo` from `master`; verify `git status` is clean and the solution builds and tests pass in Release before any change
+- [x] 1.2 Record each library's resolved dependencies (`dotnet list package --include-transitive` per project in all three repos) into a scratch file for the later comparison; verify the file lists Akka.Streams 1.5.68 for all three
 
 ## 2. Restructure Eiscp into the monorepo layout
 
-- [ ] 2.1 Rename `Patchbay.Eiscp.slnx` to `Patchbay.slnx` and update every reference (CI workflows, release config, docs); verify `dotnet build Patchbay.slnx` succeeds and `git grep "Patchbay.Eiscp.slnx"` finds nothing
+- [x] 2.1 Rename `Patchbay.Eiscp.slnx` to `Patchbay.slnx` and update every reference (CI workflows, release config, docs); verify `dotnet build Patchbay.slnx` succeeds and `git grep "Patchbay.Eiscp.slnx"` finds nothing
 - [ ] 2.2 Move the library README to `src/Patchbay.Eiscp/README.md` and write a family overview `README.md` at the root (logo, what Patchbay is, table of libraries with links); verify both render with working links on the branch's GitHub view or a local Markdown preview
-- [ ] 2.3 Add `Directory.Build.props` with shared metadata (TFM, nullable, implicit usings, authors, license, icon, repository URL, symbols, source link, `IsPackable=false` default) and strip the duplicated settings from the Eiscp projects; verify a clean Release build and all tests pass
-- [ ] 2.4 Add `Directory.Packages.props` with central package versions for every package the Eiscp projects use and remove `Version` from their `PackageReference`s; verify build/test pass and resolved versions match the record from 1.2
-- [ ] 2.5 Move the `AddPackageReadme` target into `Directory.Build.targets`, generalised to any packable project and to `branding/<library>/logo.png`; move Eiscp's logo files to `branding/eiscp/`; verify `dotnet pack` of Eiscp yields a package whose README starts with the `raw.githubusercontent.com/.../branding/eiscp/logo.png` image and contains no HTML
+- [x] 2.3 Add `Directory.Build.props` with shared metadata (TFM, nullable, implicit usings, authors, license, icon, repository URL, symbols, source link, `IsPackable=false` default) and strip the duplicated settings from the Eiscp projects; verify a clean Release build and all tests pass
+- [x] 2.4 Add `Directory.Packages.props` with central package versions for every package the Eiscp projects use and remove `Version` from their `PackageReference`s; verify build/test pass and resolved versions match the record from 1.2
+- [x] 2.5 Move the `AddPackageReadme` target into `Directory.Build.targets`, generalised to any packable project and to `branding/<library>/logo.png`; move Eiscp's logo files to `branding/eiscp/`; verify `dotnet pack` of Eiscp yields a package whose README starts with the `raw.githubusercontent.com/.../branding/eiscp/logo.png` image and contains no HTML
 
 ## 3. Import Modbus with history
 
-- [ ] 3.1 In a scratch clone of `C:\turbo\TurboModbus`, run `python -m git_filter_repo` to move `src/TurboModbus` to `src/Patchbay.Modbus`, `docs/` to `docs/modbus/`, and other root files to a holding folder `import/modbus/`, renaming tags with prefix `Patchbay.Modbus-`; verify `git log --stat` in the clone shows only rewritten paths
+- [x] 3.1 In a scratch clone of `C:\turbo\TurboModbus`, run `python -m git_filter_repo` to move `src/TurboModbus` to `src/Patchbay.Modbus`, `docs/` to `docs/modbus/`, and other root files to a holding folder `import/modbus/`, renaming tags with prefix `Patchbay.Modbus-`; verify `git log --stat` in the clone shows only rewritten paths
 - [ ] 3.2 Merge the rewritten clone into `monorepo` with `--allow-unrelated-histories`; verify `git log --oneline -- src/Patchbay.Modbus` shows the original 15-commit history
 - [ ] 3.3 Rename the project to `Patchbay.Modbus.csproj`, set package ID and root namespace `Patchbay.Modbus`, replace `TurboModbus` namespaces in code, add it to `Patchbay.slnx`, and move its settings onto the shared props; verify a clean Release build and `git grep -i turbomodbus -- src` finds nothing
 - [ ] 3.4 Move Modbus's README into `src/Patchbay.Modbus/README.md` with the Patchbay logo block and updated install/usage names, and delete Modbus's own workflows, solution, release config and Turbo logos from `import/modbus/`; verify `dotnet pack` of Modbus yields `Patchbay.Modbus` with icon, README and license, and `import/modbus/` is gone

@@ -1,0 +1,39 @@
+<Project>
+
+  <!-- Library name used for branding paths: Patchbay.Eiscp -> eiscp -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <PatchbayLibrary Condition="'$(PatchbayLibrary)' == '' and $(PackageId.StartsWith('Patchbay.'))">$(PackageId.Substring(9).ToLowerInvariant())</PatchbayLibrary>
+    <PatchbayRawUrl Condition="'$(PatchbayRawUrl)' == ''">https://raw.githubusercontent.com/Leberkas-org/Patchbay/master</PatchbayRawUrl>
+  </PropertyGroup>
+
+  <!-- Every package ships the shared Patchbay icon -->
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)branding\icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <!-- Every package ships the README.md next to its project file -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' and Exists('$(MSBuildProjectDirectory)\README.md')">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddPackageReadme</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <!-- nuget.org renders neither HTML nor relative images: swap the README's leading
+       <p align="center"> logo block for a Markdown image of branding/<library>/logo.png
+       hosted on raw.githubusercontent.com -->
+  <Target Name="AddPackageReadme">
+    <Error Condition="'$(PatchbayLibrary)' == ''" Text="Set PatchbayLibrary for $(MSBuildProjectName) to pick its branding/&lt;library&gt;/logo.png." />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)branding\$(PatchbayLibrary)\logo.png')" Text="Missing branding/$(PatchbayLibrary)/logo.png for the $(PackageId) package README." />
+    <PropertyGroup>
+      <_PatchbayLogoMarkdown>![Patchbay $(PatchbayLibrary.ToUpperInvariant())]($(PatchbayRawUrl)/branding/$(PatchbayLibrary)/logo.png)</_PatchbayLogoMarkdown>
+      <_ProjectReadme>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\README.md'))</_ProjectReadme>
+      <_PackageReadme>$([System.Text.RegularExpressions.Regex]::Replace($(_ProjectReadme), '(?s)^\x3Cp align="center"\x3E.*?\x3C/p\x3E', '$(_PatchbayLogoMarkdown)'))</_PackageReadme>
+      <_PackageReadmePath>$(IntermediateOutputPath)package\README.md</_PackageReadmePath>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)package" />
+    <WriteLinesToFile File="$(_PackageReadmePath)" Lines="$([MSBuild]::Escape($(_PackageReadme)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_PackageReadmePath)" PackagePath="\" />
+    </ItemGroup>
+  </Target>
+
+</Project>
