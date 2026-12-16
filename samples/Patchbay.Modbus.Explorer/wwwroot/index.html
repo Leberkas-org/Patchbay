@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modbus Explorer · Patchbay</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep: #0a0c0f;
+  --bg-panel: #0f1216;
+  --bg-raised: #151a1f;
+  --bg-hover: #1a2028;
+  --border: #1e2630;
+  --border-bright: #2a3545;
+  --text-primary: #c8d0da;
+  --text-dim: #5a6575;
+  --text-muted: #3a4250;
+  --accent: #00e599;
+  --accent-dim: #00e59930;
+  --accent-glow: #00e59918;
+  --warn: #ff6b40;
+  --warn-dim: #ff6b4030;
+  --info: #4da6ff;
+  --info-dim: #4da6ff25;
+  --changed: #ffe040;
+  --changed-dim: #ffe04020;
+  --mono: 'JetBrains Mono', 'Consolas', monospace;
+  --display: 'Share Tech Mono', monospace;
+}
+
+html { font-size: 15px; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+::selection { background: var(--accent); color: var(--bg-deep); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* ── LAYOUT ─────────────────────────── */
+
+.shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.5rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+
+header h1 {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+header .tag {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  margin-right: 0.4rem;
+  box-shadow: 0 0 6px var(--accent);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── CONTROLS ───────────────────────── */
+
+.controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.scan-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scan-form label {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+input[type="number"], input[type="text"] {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  width: 6rem;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-dim); }
+input::placeholder { color: var(--text-muted); }
+
+button {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+
+button:hover { background: var(--bg-hover); border-color: var(--border-bright); color: #fff; }
+button:active { transform: scale(0.97); }
+
+button.primary {
+  background: var(--accent);
+  color: var(--bg-deep);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.primary:hover { background: #00ffaa; }
+button.primary:disabled { opacity: 0.3; cursor: not-allowed; }
+
+button.watch-btn {
+  background: transparent;
+  border-color: var(--info);
+  color: var(--info);
+  font-size: 0.9rem;
+  padding: 0.25rem 0.6rem;
+}
+button.watch-btn:hover { background: var(--info-dim); }
+button.watch-btn.active { background: var(--info-dim); box-shadow: 0 0 8px var(--info-dim); }
+
+button.range-btn { font-size: 0.7rem; padding: 0.3rem 0.6rem; }
+button.range-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.presets-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-right: 0.3rem;
+}
+
+/* ── PANELS ─────────────────────────── */
+
+.panels { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+.panels.has-watch { grid-template-columns: 1fr 340px; }
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.panel-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+.panel-count {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.panel-body {
+  overflow: auto;
+  max-height: 70vh;
+}
+
+/* ── TABLE ──────────────────────────── */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-raised);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+
+td {
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  transition: background 0.3s;
+}
+
+tr:hover td { background: var(--bg-hover); }
+
+.col-addr { color: var(--accent); font-weight: 500; }
+.col-hex { color: var(--text-dim); font-size: 0.75rem; }
+.col-raw { color: var(--text-dim); }
+.col-float { color: var(--info); font-weight: 500; }
+.col-int { color: var(--text-primary); }
+.col-known { color: var(--warn); font-weight: 500; }
+.col-known.none { color: var(--text-muted); font-style: italic; }
+
+td.changed {
+  animation: flash-change 1.5s ease-out;
+}
+
+@keyframes flash-change {
+  0% { background: var(--changed-dim); color: var(--changed); }
+  100% { background: transparent; }
+}
+
+/* ── WATCH PANEL ────────────────────── */
+
+.watch-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+
+.watch-item:hover { background: var(--bg-hover); }
+
+.watch-addr {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.watch-name {
+  font-size: 0.8rem;
+  color: var(--warn);
+  font-weight: 500;
+}
+
+.watch-name.unnamed { color: var(--text-muted); }
+
+.watch-val {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-val.stale { color: var(--text-muted); }
+
+.watch-remove {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+}
+.watch-remove:hover { color: var(--warn); }
+
+.watch-indicator {
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 0.3rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.watch-indicator.active { opacity: 1; }
+
+/* ── WRITE MODAL ────────────────────── */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open { display: flex; align-items: center; justify-content: center; }
+
+.modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  padding: 1.5rem;
+  width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.modal h3 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--warn);
+  margin-bottom: 1rem;
+}
+
+.modal .field {
+  margin-bottom: 0.8rem;
+}
+
+.modal .field label {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.3rem;
+}
+
+.modal .field input {
+  width: 100%;
+}
+
+.modal .actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1.2rem;
+}
+
+/* ── STATUS BAR ─────────────────────── */
+
+.statusbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border);
+  padding: 0.3rem 1rem;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  z-index: 50;
+}
+
+.statusbar .msg { color: var(--accent); }
+.statusbar .err { color: var(--warn); }
+
+/* ── LOADING ────────────────────────── */
+
+.scanning-bar {
+  height: 2px;
+  background: var(--bg-panel);
+  position: relative;
+  overflow: hidden;
+  display: none;
+}
+
+.scanning-bar.active { display: block; }
+
+.scanning-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -40%;
+  width: 40%; height: 100%;
+  background: var(--accent);
+  animation: scan-sweep 1s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+.empty-state {
+  padding: 3rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.empty-state kbd {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+  font-size: 0.75rem;
+}
+
+/* ── RESPONSIVE ─────────────────────── */
+@media (max-width: 900px) {
+  .panels.has-watch { grid-template-columns: 1fr; }
+  .controls { grid-template-columns: 1fr; }
+}
+
+/* ── CONNECTION ─────────────────────── */
+
+.status-dot.off {
+  background: var(--text-muted);
+  box-shadow: none;
+  animation: none;
+}
+
+header .disconnect { margin-left: auto; }
+
+.connect-card {
+  max-width: 22rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  display: grid;
+  gap: 1rem;
+}
+
+.connect-card h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.connect-card .field { display: grid; gap: 0.3rem; }
+
+.connect-card label {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.connect-card input[type="text"], .connect-card input[type="number"] { width: 100%; }
+
+.connect-card .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+[hidden] { display: none !important; }
+
+select {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 2px;
+  outline: none;
+}
+
+select:focus { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header>
+    <h1>Modbus Explorer</h1>
+    <span class="tag"><span class="status-dot off" id="connDot"></span><span id="connTag">Not connected</span></span>
+    <button class="disconnect" id="disconnectBtn" onclick="disconnect()" title="Disconnect from the device" hidden>Disconnect</button>
+  </header>
+
+  <form class="connect-card" id="connectView" onsubmit="connect(); return false;">
+    <h2>Connect to a device</h2>
+    <div class="field">
+      <label for="host">Host</label>
+      <input type="text" id="host" placeholder="192.168.1.100" required>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="port">Port</label>
+        <input type="number" id="port" value="502" min="1" max="65535">
+      </div>
+      <div class="field">
+        <label for="unitId">Unit ID</label>
+        <input type="number" id="unitId" value="1" min="0" max="255">
+      </div>
+    </div>
+    <button class="primary" id="connectBtn" type="submit">Connect</button>
+  </form>
+
+  <div id="explorerView" hidden>
+  <div class="controls">
+    <div class="scan-form">
+      <select id="regType" aria-label="Register type">
+        <option value="holding">Holding</option>
+        <option value="input">Input</option>
+      </select>
+      <label>Addr</label>
+      <input type="number" id="scanStart" placeholder="0" value="0">
+      <span style="color:var(--text-muted)">→</span>
+      <input type="number" id="scanEnd" placeholder="100" value="100">
+      <button class="primary" id="scanBtn" onclick="doScan()">Scan</button>
+    </div>
+  </div>
+
+  <div class="panels" id="panels">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Scan Results</span>
+        <span class="panel-count" id="resultCount"></span>
+      </div>
+      <div class="scanning-bar" id="scanBar"></div>
+      <div class="panel-body" id="resultBody">
+        <div class="empty-state">
+          Enter an address range and hit <kbd>Scan</kbd>.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="watchPanel" style="display:none">
+      <div class="panel-head">
+        <span class="panel-title"><span class="watch-indicator" id="watchDot"></span>Watching</span>
+        <span class="panel-count" id="watchCount"></span>
+      </div>
+      <div class="panel-body" id="watchBody"></div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="writeModal">
+  <div class="modal">
+    <h3>Write Register</h3>
+    <div class="field">
+      <label>Address</label>
+      <input type="number" id="writeAddr" readonly>
+    </div>
+    <div class="field">
+      <label>Value (16-bit, -32768 to 65535)</label>
+      <input type="text" id="writeValue" placeholder="Enter value..." autofocus>
+    </div>
+    <div class="actions">
+      <button onclick="closeWrite()">Cancel</button>
+      <button class="primary" onclick="doWrite()">Write</button>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span id="statusMsg"></span>
+  <span id="statusTime"></span>
+</div>
+
+<script>
+let connected = false;
+let scanData = [];
+let watchList = new Set();
+let watchInterval = null;
+let lastWatchValues = new Map();
+
+const $ = id => document.getElementById(id);
+const isInput = () => $('regType').value === 'input';
+
+function status(msg, isErr) {
+  const el = $('statusMsg');
+  el.textContent = msg;
+  el.className = isErr ? 'err' : 'msg';
+  $('statusTime').textContent = new Date().toLocaleTimeString();
+}
+
+async function api(path, options) {
+  const res = await fetch(`/api${path}`, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+  return body;
+}
+
+const SETTINGS_KEY = 'patchbay.modbus-explorer.connection';
+
+function showConnection(info) {
+  connected = info.connected;
+  $('connDot').classList.toggle('off', !connected);
+  $('connTag').textContent = connected ? `${info.host}:${info.port} · unit ${info.unitId}` : 'Not connected';
+  $('disconnectBtn').hidden = !connected;
+  $('connectView').hidden = connected;
+  $('explorerView').hidden = !connected;
+  if (!connected) $('host').focus();
+}
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (!saved) return;
+    $('host').value = saved.host ?? '';
+    $('port').value = saved.port ?? 502;
+    $('unitId').value = saved.unitId ?? 1;
+  } catch { /* ignore broken settings */ }
+}
+
+async function connect() {
+  const host = $('host').value.trim();
+  const port = parseInt($('port').value) || 502;
+  const unitId = parseInt($('unitId').value) || 1;
+  if (!host) { status('Enter a host', true); return; }
+
+  const btn = $('connectBtn');
+  btn.disabled = true;
+  btn.textContent = 'Connecting...';
+  status(`Connecting to ${host}:${port}...`);
+  try {
+    await api('/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ host, port, unitId })
+    });
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ host, port, unitId }));
+    showConnection({ connected: true, host, port, unitId });
+    status(`Connected to ${host}:${port}`);
+  } catch (e) {
+    status(`Connection failed: ${e.message}`, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Connect';
+  }
+}
+
+async function disconnect() {
+  try {
+    await api('/disconnect', { method: 'POST' });
+  } catch { /* the page resets either way */ }
+  watchList.clear();
+  updateWatchPanel();
+  showConnection({ connected: false });
+  status('Disconnected');
+}
+
+const scanUrl = (start, end) => `/scan/${start}/${end}?input=${isInput()}`;
+
+async function doScan() {
+  if (!connected) { status('Connect to a device first', true); return; }
+  const start = parseInt($('scanStart').value);
+  const end = parseInt($('scanEnd').value);
+  if (isNaN(start) || isNaN(end) || end < start) { status('Invalid range', true); return; }
+  if (end - start > 500) { status('Max 500 addresses per scan', true); return; }
+
+  const btn = $('scanBtn');
+  btn.disabled = true;
+  btn.textContent = 'Scanning...';
+  $('scanBar').classList.add('active');
+  status(`Scanning ${start}–${end}...`);
+
+  try {
+    scanData = await api(scanUrl(start, end));
+    renderScan();
+    status(`Found ${scanData.length} registers in ${start}–${end}`);
+  } catch (e) {
+    status(`Scan failed: ${e.message}`, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Scan';
+    $('scanBar').classList.remove('active');
+  }
+}
+
+const fmt = v => v === null || v === undefined ? '—' : (Number.isInteger(v) ? String(v) : v.toFixed(3));
+
+function renderScan() {
+  const body = $('resultBody');
+  $('resultCount').textContent = `${scanData.length} found`;
+
+  if (scanData.length === 0) {
+    body.innerHTML = '<div class="empty-state">No registers found in this range.</div>';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th></th><th>Addr</th><th>Hex</th><th>Raw0</th><th>Raw1</th>
+    <th>Int16</th><th>Int32</th><th>Float</th><th>Float (swapped)</th><th></th>
+  </tr></thead><tbody>`;
+
+  for (const r of scanData) {
+    const isWatched = watchList.has(r.address);
+    html += `<tr>
+      <td><button class="watch-btn ${isWatched ? 'active' : ''}" onclick="toggleWatch(${r.address})"
+          title="${isWatched ? 'Stop watching' : 'Watch'} register ${r.address}">
+        ${isWatched ? '◉' : '○'}
+      </button></td>
+      <td class="col-addr">${r.address}</td>
+      <td class="col-hex">${r.hex}</td>
+      <td class="col-raw">${r.raw0}</td>
+      <td class="col-raw">${fmt(r.raw1)}</td>
+      <td class="col-int">${r.int16}</td>
+      <td class="col-int">${fmt(r.int32)}</td>
+      <td class="col-float">${fmt(r.float)}</td>
+      <td class="col-float">${fmt(r.floatSwapped)}</td>
+      <td><button class="watch-btn" onclick="openWrite(${r.address})" title="Write a value to register ${r.address}">✎</button></td>
+    </tr>`;
+  }
+
+  html += '</tbody></table>';
+  body.innerHTML = html;
+}
+
+function toggleWatch(addr) {
+  if (watchList.has(addr)) watchList.delete(addr);
+  else watchList.add(addr);
+  renderScan();
+  updateWatchPanel();
+}
+
+function updateWatchPanel() {
+  const panel = $('watchPanel');
+  const panels = $('panels');
+
+  if (watchList.size === 0) {
+    panel.style.display = 'none';
+    panels.classList.remove('has-watch');
+    if (watchInterval) { clearInterval(watchInterval); watchInterval = null; }
+    return;
+  }
+
+  panel.style.display = '';
+  panels.classList.add('has-watch');
+  $('watchCount').textContent = `${watchList.size} registers`;
+
+  let html = '';
+  for (const addr of [...watchList].sort((a, b) => a - b)) {
+    const last = lastWatchValues.get(addr);
+    html += `<div class="watch-item">
+      <div>
+        <div class="watch-addr">${addr} · 0x${addr.toString(16).toUpperCase().padStart(4, '0')}</div>
+        <div class="watch-name unnamed">reg_${addr}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="watch-val ${last === undefined ? 'stale' : ''}">${last === undefined ? '—' : last}</div>
+        <span class="watch-remove" onclick="toggleWatch(${addr})" title="Stop watching register ${addr}">✕ remove</span>
+      </div>
+    </div>`;
+  }
+  $('watchBody').innerHTML = html;
+
+  if (!watchInterval) {
+    watchInterval = setInterval(pollWatch, 2000);
+    pollWatch();
+  }
+}
+
+async function pollWatch() {
+  if (watchList.size === 0 || !connected) return;
+
+  const addrs = [...watchList].sort((a, b) => a - b);
+  try {
+    const data = await api(scanUrl(addrs[0], addrs[addrs.length - 1]));
+
+    const dot = $('watchDot');
+    dot.classList.add('active');
+    setTimeout(() => dot.classList.remove('active'), 300);
+
+    for (const r of data) {
+      if (!watchList.has(r.address)) continue;
+      const prev = lastWatchValues.get(r.address);
+      lastWatchValues.set(r.address, r.raw0);
+      if (prev !== undefined && prev !== r.raw0) {
+        status(`Changed: ${r.address} → ${r.raw0} (was ${prev})`);
+      }
+    }
+    updateWatchPanel();
+  } catch (e) {
+    // try again on the next tick
+  }
+}
+
+function openWrite(addr) {
+  if (isInput()) { status('Input registers are read-only', true); return; }
+  $('writeAddr').value = addr;
+  $('writeValue').value = '';
+  $('writeModal').classList.add('open');
+  setTimeout(() => $('writeValue').focus(), 100);
+}
+
+function closeWrite() {
+  $('writeModal').classList.remove('open');
+}
+
+async function doWrite() {
+  const addr = $('writeAddr').value;
+  const value = Number($('writeValue').value);
+  if (!Number.isInteger(value)) { status('Value must be a whole number', true); return; }
+
+  try {
+    await api(`/write/${addr}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value })
+    });
+    status(`Wrote ${addr} = ${value}`);
+    closeWrite();
+  } catch (e) {
+    status(`Write failed: ${e.message}`, true);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeWrite();
+  if (e.key !== 'Enter') return;
+  if ($('writeModal').classList.contains('open')) doWrite();
+  else if (['scanStart', 'scanEnd'].includes(document.activeElement?.id)) doScan();
+});
+
+loadSettings();
+api('/connection').then(showConnection).catch(() => showConnection({ connected: false }));
+status('Ready');
+</script>
+</body>
+</html>

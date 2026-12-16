@@ -14,5 +14,6 @@
   <Folder Name="/samples/">
     <Project Path="samples/Patchbay.Eiscp.WebRemote/Patchbay.Eiscp.WebRemote.csproj" />
     <Project Path="samples/Patchbay.Midea.Sample/Patchbay.Midea.Sample.csproj" />
+    <Project Path="samples/Patchbay.Modbus.Explorer/Patchbay.Modbus.Explorer.csproj" />
   </Folder>
 </Solution>
