@@ -6,7 +6,8 @@ using CloudNetHomePlusClient = Patchbay.Midea.Cloud.NetHomePlusClient;
 
 /// <summary>
 /// Thin wrapper around <see cref="CloudNetHomePlusClient"/> that adds
-/// file-based session and credential caching for the sample app.
+/// file-based session caching for the sample app. It also caches the device
+/// token and key, whichever cloud they came from.
 /// </summary>
 public sealed class NetHomePlusClient : IDisposable
 {

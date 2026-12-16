@@ -103,21 +103,24 @@ public sealed class NetHomePlusClient : IDisposable
             var udpId = MSmartHomeClient.ComputeUdpId(device.Id, byteCount: 6, bigEndian: bigEndian);
             var body = MakeBody();
             body["udpid"] = udpId;
+            body["applianceCodes"] = device.Id.ToString();
 
             try
             {
                 var result = await PostAsync("/v1/iot/secure/getToken", body);
-                if (!result.TryGetProperty("tokenlist", out var tokenList)) continue;
+                if (!result.TryGetProperty("tokenlist", out var tokenList))
+                {
+                    errors.Add($"{(bigEndian ? "BE" : "LE")}: no tokenlist");
+                    continue;
+                }
 
-                foreach (var token in tokenList.EnumerateArray())
+                if (MSmartHomeClient.FindToken(tokenList, udpId) is { } token)
                 {
                     _logger.LogInformation("Retrieved token for device {DeviceId}", device.Id);
-                    return new DeviceCredentials
-                    {
-                        Token = Convert.FromHexString(token.GetProperty("token").GetString()!),
-                        Key = Convert.FromHexString(token.GetProperty("key").GetString()!)
-                    };
+                    return MSmartHomeClient.ParseCredentials(token);
                 }
+
+                errors.Add($"{(bigEndian ? "BE" : "LE")}: no token for this udpid");
             }
             catch (Exception ex)
             {

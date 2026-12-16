@@ -175,6 +175,8 @@ public sealed class MSmartHomeClient : IDisposable
         {
             var body = MakeBody();
             body["udpid"] = udpId;
+            // The cloud answers 3004 "value is illegal" unless the appliance ID is sent along
+            body["applianceCodes"] = device.Id.ToString();
 
             try
             {
@@ -185,13 +187,13 @@ public sealed class MSmartHomeClient : IDisposable
                     continue;
                 }
 
-                foreach (var token in tokenList.EnumerateArray())
+                if (FindToken(tokenList, udpId) is { } token)
                 {
                     _logger.LogInformation("Retrieved token for device {DeviceId} via {Method}", device.Id, label);
                     return ParseCredentials(token);
                 }
 
-                errors.Add($"{label}: tokenlist empty");
+                errors.Add($"{label}: no token for this udpid");
             }
             catch (Exception ex)
             {
@@ -239,7 +241,19 @@ public sealed class MSmartHomeClient : IDisposable
         return Encoding.ASCII.GetString(aes.DecryptCbc(data, iv, PaddingMode.PKCS7));
     }
 
-    private static DeviceCredentials ParseCredentials(JsonElement token) => new()
+    internal static JsonElement? FindToken(JsonElement tokenList, string udpId)
+    {
+        foreach (var token in tokenList.EnumerateArray())
+        {
+            if (token.TryGetProperty("udpId", out var id)
+                && string.Equals(id.GetString(), udpId, StringComparison.OrdinalIgnoreCase))
+                return token;
+        }
+
+        return null;
+    }
+
+    internal static DeviceCredentials ParseCredentials(JsonElement token) => new()
     {
         Token = Convert.FromHexString(token.GetProperty("token").GetString()!),
         Key = Convert.FromHexString(token.GetProperty("key").GetString()!)

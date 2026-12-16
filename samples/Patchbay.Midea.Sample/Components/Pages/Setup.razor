@@ -1,5 +1,6 @@
 @page "/"
 @inject NetHomePlusClient NetHome
+@inject MideaCloudClient MSmartHome
 @inject DeviceService Device
 @inject NavigationManager Nav
 
@@ -30,12 +31,19 @@
         <h5 class="card-title">Connect to PortaSplit</h5>
 
         <div class="row g-3 mb-3">
-            <div class="col-md-4">
+            <div class="col-md-2">
+                <label class="form-label">Cloud</label>
+                <select class="form-select" @bind="cloud">
+                    <option value="msmarthome">MSmartHome</option>
+                    <option value="nethome">NetHome Plus</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <label class="form-label">Device IP</label>
                 <input type="text" class="form-control" @bind="deviceIp" placeholder="10.1.48.237" />
             </div>
             <div class="col-md-3">
-                <label class="form-label">NetHome Plus Email</label>
+                <label class="form-label">Email</label>
                 <input type="email" class="form-control" @bind="email" placeholder="you@example.com" />
             </div>
             <div class="col-md-3">
@@ -61,6 +69,7 @@
 </div>
 
 @code {
+    private string cloud = "msmarthome";
     private string deviceIp = "10.1.48.237";
     private string email = "";
     private string password = "";
@@ -99,24 +108,28 @@
             }
             else
             {
-                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-                    throw new Exception("Enter NetHome Plus credentials (first time only)");
+                var useNetHome = cloud == "nethome";
+                var cloudName = useNetHome ? "NetHome Plus" : "MSmartHome";
 
-                status = "Logging in to NetHome Plus...";
+                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+                    throw new Exception($"Enter your {cloudName} credentials (first time only)");
+
+                status = $"Logging in to {cloudName}...";
                 StateHasChanged();
-                await NetHome.LoginAsync(email, password);
+                if (useNetHome) await NetHome.LoginAsync(email, password);
+                else await MSmartHome.LoginAsync(email, password);
 
                 status = "Fetching device list...";
                 StateHasChanged();
-                var devices = await NetHome.GetDevicesAsync();
-                if (devices.Count == 0) throw new Exception("No devices found in NetHome Plus account");
+                var devices = useNetHome ? await NetHome.GetDevicesAsync() : await MSmartHome.GetDevicesAsync();
+                if (devices.Count == 0) throw new Exception($"No devices found in your {cloudName} account");
 
                 var device = devices[0];
                 deviceId = device.Id;
 
                 status = $"Getting token for {device.Name}...";
                 StateHasChanged();
-                creds = await NetHome.GetTokenAsync(device);
+                creds = useNetHome ? await NetHome.GetTokenAsync(device) : await MSmartHome.GetTokenAsync(device);
                 NetHome.SaveDeviceCredentials(deviceId, creds);
             }
 
