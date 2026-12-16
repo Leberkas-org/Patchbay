@@ -1,0 +1,41 @@
+schema: spec-driven
+
+context: |
+  Patchbay is a family of Akka.Streams-based protocol clients for Akka.NET, kept in one repo.
+  The goal is easy use from Akka.NET, not raw performance.
+  Each protocol ships as its own NuGet package Patchbay.<Protocol>, versioned and released independently.
+  Shared connection plumbing belongs in the Patchbay base package; protocol code stays in its own package.
+  Public APIs are channel-based (ChannelWriter for commands, ChannelReader for events) on an existing ActorSystem.
+  MQTT is out of scope: TurboMqtt belongs to Petabridge, not this project.
+  Commit messages are a single subject line of at most 74 characters, with no body.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
