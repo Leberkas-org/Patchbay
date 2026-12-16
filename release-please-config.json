@@ -1,19 +1,29 @@
 {
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "include-component-in-tag": true,
+  "include-v-in-tag": true,
+  "tag-separator": "-",
+  "separate-pull-requests": true,
   "packages": {
-    ".": {
-      "release-type": "simple",
+    "src/Patchbay.Eiscp": {
+      "component": "Patchbay.Eiscp",
       "package-name": "Patchbay.Eiscp",
+      "last-release-sha": "85181b17648af85139956b0b2804ff11744cc259"
+    },
+    "src/Patchbay.Modbus": {
+      "component": "Patchbay.Modbus",
+      "package-name": "Patchbay.Modbus",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
-      "include-component-in-tag": false,
-      "extra-files": [
-        {
-          "type": "generic",
-          "path": "src/Patchbay.Eiscp/Patchbay.Eiscp.csproj",
-          "glob": false
-        }
-      ]
+      "last-release-sha": "9035bc30efb464912a5e3d07da6e0a07d6f2f3e2"
+    },
+    "src/Patchbay.Midea": {
+      "component": "Patchbay.Midea",
+      "package-name": "Patchbay.Midea",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "last-release-sha": "9035bc30efb464912a5e3d07da6e0a07d6f2f3e2"
     }
-  },
-  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json"
+  }
 }

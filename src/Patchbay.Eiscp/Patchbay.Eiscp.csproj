@@ -4,7 +4,6 @@
     <RootNamespace>Patchbay.Eiscp</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>Patchbay.Eiscp</PackageId>
-    <Version>0.1.0</Version>
     <Description>Akka.Streams-based eISCP client for Onkyo, Integra, and Pioneer AV receivers</Description>
     <PackageTags>eiscp;onkyo;integra;pioneer;akka;streams;av-receiver</PackageTags>
   </PropertyGroup>
