@@ -1,0 +1,141 @@
+@page "/"
+@inject NetHomePlusClient NetHome
+@inject DeviceService Device
+@inject NavigationManager Nav
+
+<h1 class="mb-4">Device Setup</h1>
+
+@if (Device.IsConnected)
+{
+    <div class="alert alert-success d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-check-circle me-2"></i>Connected to <strong>@Device.ConnectedHost</strong></span>
+        <div>
+            <button class="btn btn-sm btn-outline-primary me-2" @onclick="GoToControl">Open Control</button>
+            <button class="btn btn-sm btn-outline-danger" @onclick="Device.Disconnect">Disconnect</button>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>@error</div>
+}
+@if (!string.IsNullOrEmpty(status))
+{
+    <div class="alert alert-info small"><i class="bi bi-info-circle me-2"></i>@status</div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Connect to PortaSplit</h5>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Device IP</label>
+                <input type="text" class="form-control" @bind="deviceIp" placeholder="10.1.48.237" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">NetHome Plus Email</label>
+                <input type="email" class="form-control" @bind="email" placeholder="you@example.com" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" @bind="password" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-success w-100" @onclick="ConnectAsync" disabled="@loading">
+                    @if (loading) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                    <i class="bi bi-plug me-1"></i>Connect
+                </button>
+            </div>
+        </div>
+
+        @if (NetHome.CachedCredentials != null)
+        {
+            <p class="text-muted small mb-0">
+                <i class="bi bi-key me-1"></i>Cached token for device @NetHome.CachedDeviceId
+                @if (!string.IsNullOrEmpty(NetHome.CachedEmail)) { <span>(@NetHome.CachedEmail)</span> }
+            </p>
+        }
+    </div>
+</div>
+
+@code {
+    private string deviceIp = "10.1.48.237";
+    private string email = "";
+    private string password = "";
+    private string? error;
+    private string? status;
+    private bool loading;
+
+    private void GoToControl() => Nav.NavigateTo("/control");
+
+    protected override void OnInitialized()
+    {
+        email = NetHome.CachedEmail ?? "";
+    }
+
+    private async Task ConnectAsync()
+    {
+        error = null;
+        status = null;
+        loading = true;
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(deviceIp))
+                throw new Exception("Enter the device IP address");
+
+            // Step 1: Get credentials (cached or fresh)
+            Patchbay.Midea.Cloud.DeviceCredentials creds;
+            ulong deviceId;
+
+            if (NetHome.CachedCredentials != null)
+            {
+                status = "Using cached token...";
+                StateHasChanged();
+                creds = NetHome.CachedCredentials;
+                deviceId = NetHome.CachedDeviceId;
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+                    throw new Exception("Enter NetHome Plus credentials (first time only)");
+
+                status = "Logging in to NetHome Plus...";
+                StateHasChanged();
+                await NetHome.LoginAsync(email, password);
+
+                status = "Fetching device list...";
+                StateHasChanged();
+                var devices = await NetHome.GetDevicesAsync();
+                if (devices.Count == 0) throw new Exception("No devices found in NetHome Plus account");
+
+                var device = devices[0];
+                deviceId = device.Id;
+
+                status = $"Getting token for {device.Name}...";
+                StateHasChanged();
+                creds = await NetHome.GetTokenAsync(device);
+                NetHome.SaveDeviceCredentials(deviceId, creds);
+            }
+
+            // Step 2: Connect
+            status = $"Connecting to {deviceIp}...";
+            StateHasChanged();
+            Device.Connect(deviceIp, deviceId, creds.Token, creds.Key);
+
+            status = null;
+            Nav.NavigateTo("/control");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            status = null;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}

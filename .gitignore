@@ -5,6 +5,8 @@ obj/
 *.suo
 *.userosscache
 *.sln.docstates
+*.DotSettings.user
+publish/
 .vs/
 
 ## Generated artifacts (fetched YAML + generated C#)

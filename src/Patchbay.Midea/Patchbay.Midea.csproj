@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay.Midea</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Patchbay.Midea</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Akka.Streams-based client for Midea air conditioners via the local LAN protocol</Description>
+    <PackageTags>midea;air-conditioner;hvac;akka;streams;iot</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Patchbay.Midea.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akka.Streams" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+</Project>

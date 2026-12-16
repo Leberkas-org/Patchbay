@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
+COPY Directory.Build.props Directory.Build.targets Directory.Packages.props ./
 COPY src/Patchbay.Eiscp.Generator/Patchbay.Eiscp.Generator.csproj src/Patchbay.Eiscp.Generator/
 COPY src/Patchbay.Eiscp/Patchbay.Eiscp.csproj src/Patchbay.Eiscp/
 COPY samples/Patchbay.Eiscp.WebRemote/Patchbay.Eiscp.WebRemote.csproj samples/Patchbay.Eiscp.WebRemote/

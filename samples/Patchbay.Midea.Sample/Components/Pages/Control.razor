@@ -1,0 +1,291 @@
+@page "/control"
+@inject DeviceService Device
+@inject NavigationManager Nav
+@implements IDisposable
+
+<h1 class="mb-4">Device Control</h1>
+
+@if (!Device.IsConnected)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>No device connected.
+        <a href="/" class="alert-link">Go to Setup</a>
+    </div>
+    return;
+}
+
+@if (!string.IsNullOrEmpty(Device.Error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>@Device.Error</div>
+}
+
+<div class="row g-4">
+    <!-- Temperature Display -->
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Indoor</div>
+                <div class="display-2 fw-bold temp-display">
+                    @(state?.IndoorTemperature.ToString("0.0") ?? "--")
+                    <span class="fs-4">&deg;C</span>
+                </div>
+                <div class="mt-3 d-flex justify-content-around text-muted">
+                    <span><i class="bi bi-thermometer-sun me-1"></i>@(state?.OutdoorTemperature.ToString("0.0") ?? "--")&deg;C</span>
+                    <span><i class="bi bi-droplet me-1"></i>@(state?.IndoorHumidity.ToString() ?? "--")%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Temperature -->
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Target</div>
+                <div class="d-flex align-items-center justify-content-center gap-3">
+                    <button class="btn btn-outline-primary btn-lg rounded-circle temp-btn"
+                            @onclick="() => AdjustTemp(-0.5f)">
+                        <i class="bi bi-dash-lg"></i>
+                    </button>
+                    <span class="display-4 fw-bold">
+                        @(state?.TargetTemperature.ToString("0.#") ?? "--")&deg;
+                    </span>
+                    <button class="btn btn-outline-danger btn-lg rounded-circle temp-btn"
+                            @onclick="() => AdjustTemp(0.5f)">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Power -->
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small mb-3">Power</div>
+                <button class="btn @(state?.PowerOn == true ? "btn-success" : "btn-outline-secondary") btn-lg px-5"
+                        @onclick="TogglePower">
+                    <i class="bi bi-power me-2"></i>@(state?.PowerOn == true ? "ON" : "OFF")
+                </button>
+                <div class="mt-3">
+                    <button class="btn btn-sm btn-outline-primary" @onclick="RefreshState" disabled="@refreshing">
+                        @if (refreshing) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Controls -->
+<div class="row g-4 mt-1">
+    <!-- Mode -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title text-muted"><i class="bi bi-gear me-1"></i>Mode</h6>
+                <div class="btn-group w-100">
+                    @foreach (var mode in Enum.GetValues<OperationMode>())
+                    {
+                        <button class="btn @(state?.Mode == mode ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetMode(mode)">
+                            @ModeIcon(mode) @mode
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fan Speed -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title text-muted"><i class="bi bi-fan me-1"></i>Fan Speed <span class="badge bg-secondary">raw: @((byte?)state?.FanSpeed)</span></h6>
+                <div class="btn-group w-100 flex-wrap">
+                    @foreach (var speed in new[] { FanSpeed.Auto, FanSpeed.Silent, FanSpeed.Low, FanSpeed.Medium, FanSpeed.High, FanSpeed.Full })
+                    {
+                        <button class="btn @(state?.FanSpeed == speed ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetFanSpeed(speed)">
+                            @speed
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Swing -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title text-muted"><i class="bi bi-arrows me-1"></i>Swing</h6>
+                <div class="btn-group w-100">
+                    @foreach (var swing in Enum.GetValues<SwingMode>())
+                    {
+                        <button class="btn @(state?.SwingMode == swing ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetSwing(swing)">
+                            @swing
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggles -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title text-muted"><i class="bi bi-toggles me-1"></i>Features</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn @(state?.EcoMode == true ? "btn-success" : "btn-outline-secondary") flex-fill"
+                            @onclick="ToggleEco">
+                        <i class="bi bi-leaf me-1"></i>Eco
+                    </button>
+                    <button class="btn @(state?.TurboMode == true ? "btn-warning" : "btn-outline-secondary") flex-fill"
+                            @onclick="ToggleTurbo">
+                        <i class="bi bi-lightning me-1"></i>Turbo
+                    </button>
+                    <button class="btn @(state?.SleepMode == true ? "btn-info" : "btn-outline-secondary") flex-fill"
+                            @onclick="ToggleSleep">
+                        <i class="bi bi-moon me-1"></i>Sleep
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Protocol Log -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center py-2"
+                 @onclick="() => logExpanded = !logExpanded" role="button">
+                <span class="text-muted small">
+                    <i class="bi bi-terminal me-1"></i>Protocol Log
+                    <span class="badge bg-secondary ms-1">@Device.Log.Count</span>
+                </span>
+                <i class="bi @(logExpanded ? "bi-chevron-up" : "bi-chevron-down") text-muted"></i>
+            </div>
+            @if (logExpanded)
+            {
+                <div class="card-body p-0">
+                    <div class="font-monospace small" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="sticky-top bg-body">
+                                <tr>
+                                    <th style="width: 90px">Time</th>
+                                    <th style="width: 60px">Dir</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var entry in Device.Log.AsEnumerable().Reverse())
+                                {
+                                    <tr class="@LogRowClass(entry.Direction)">
+                                        <td class="text-muted">@entry.Timestamp.ToString("HH:mm:ss.f")</td>
+                                        <td>
+                                            <span class="badge @LogBadgeClass(entry.Direction)">@entry.Direction</span>
+                                        </td>
+                                        <td style="word-break: break-all">@entry.Summary</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private DeviceState? state => Device.CurrentState;
+    private bool refreshing;
+    private bool logExpanded = true;
+
+    protected override void OnInitialized()
+    {
+        Device.OnStateChanged += OnDeviceStateChanged;
+        Device.OnLogChanged += OnLogChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Device.IsConnected && state == null)
+            await RefreshState();
+    }
+
+    private async Task OnDeviceStateChanged() => await InvokeAsync(StateHasChanged);
+
+    private async Task OnLogChanged() => await InvokeAsync(StateHasChanged);
+
+    private async Task RefreshState()
+    {
+        refreshing = true;
+        await Device.QueryStateAsync();
+        refreshing = false;
+    }
+
+    private Task TogglePower() =>
+        Device.SetStateAsync(new SetStateCommand { PowerOn = state?.PowerOn != true });
+
+    private Task AdjustTemp(float delta)
+    {
+        var current = state?.TargetTemperature ?? 24;
+        var next = Math.Clamp(current + delta, 16, 31);
+        return Device.SetStateAsync(new SetStateCommand { TargetTemperature = next });
+    }
+
+    private Task SetMode(OperationMode mode) =>
+        Device.SetStateAsync(new SetStateCommand { Mode = mode });
+
+    private Task SetFanSpeed(FanSpeed speed) =>
+        Device.SetStateAsync(new SetStateCommand { FanSpeed = speed });
+
+    private Task SetSwing(SwingMode swing) =>
+        Device.SetStateAsync(new SetStateCommand { SwingMode = swing });
+
+    private Task ToggleEco() =>
+        Device.SetStateAsync(new SetStateCommand { EcoMode = state?.EcoMode != true });
+
+    private Task ToggleTurbo() =>
+        Device.SetStateAsync(new SetStateCommand { TurboMode = state?.TurboMode != true });
+
+    private Task ToggleSleep() =>
+        Device.SetStateAsync(new SetStateCommand { SleepMode = state?.SleepMode != true });
+
+    private static string ModeIcon(OperationMode mode) => mode switch
+    {
+        OperationMode.Auto => "⚙",
+        OperationMode.Cool => "❄",
+        OperationMode.Dry => "💧",
+        OperationMode.Heat => "☀",
+        OperationMode.Fan => "🌬",
+        _ => ""
+    };
+
+    private static string LogBadgeClass(string dir) => dir switch
+    {
+        "SEND" => "bg-primary",
+        "RECV" => "bg-success",
+        "ERR" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private static string LogRowClass(string dir) => dir switch
+    {
+        "ERR" => "table-danger",
+        _ => ""
+    };
+
+    public void Dispose()
+    {
+        Device.OnStateChanged -= OnDeviceStateChanged;
+        Device.OnLogChanged -= OnLogChanged;
+    }
+}

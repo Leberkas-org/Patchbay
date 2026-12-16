@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+
+<div class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-snow2 me-2"></i>Patchbay.Midea
+        </a>
+        <div class="d-flex gap-2">
+            <NavLink class="nav-link text-light" href="/" Match="NavLinkMatch.All">
+                <i class="bi bi-gear me-1"></i>Setup
+            </NavLink>
+            <NavLink class="nav-link text-light" href="/control">
+                <i class="bi bi-sliders me-1"></i>Control
+            </NavLink>
+        </div>
+    </nav>
+
+    <main class="container py-4 flex-grow-1">
+        @Body
+    </main>
+
+    <footer class="bg-light text-muted text-center py-2 small">
+        Patchbay.Midea Sample &mdash; Midea local LAN control via Akka.Streams
+    </footer>
+</div>

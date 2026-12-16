@@ -4,9 +4,12 @@
     <Project Path="src/Patchbay.Eiscp.Generator/Patchbay.Eiscp.Generator.csproj" />
     <Project Path="src/Patchbay.Eiscp.Generator.Tests/Patchbay.Eiscp.Generator.Tests.csproj" />
     <Project Path="src/Patchbay.Eiscp.Tests/Patchbay.Eiscp.Tests.csproj" />
+    <Project Path="src/Patchbay.Midea/Patchbay.Midea.csproj" />
+    <Project Path="src/Patchbay.Midea.Tests/Patchbay.Midea.Tests.csproj" />
     <Project Path="src/Patchbay.Modbus/Patchbay.Modbus.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Patchbay.Eiscp.WebRemote/Patchbay.Eiscp.WebRemote.csproj" />
+    <Project Path="samples/Patchbay.Midea.Sample/Patchbay.Midea.Sample.csproj" />
   </Folder>
 </Solution>

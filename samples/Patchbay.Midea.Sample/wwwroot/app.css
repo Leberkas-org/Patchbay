@@ -1,0 +1,28 @@
+body {
+    background-color: #f5f7fa;
+}
+
+.temp-display {
+    color: #0d6efd;
+}
+
+.temp-btn {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-group .btn {
+    font-size: 0.85rem;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+code {
+    font-size: 0.8rem;
+}

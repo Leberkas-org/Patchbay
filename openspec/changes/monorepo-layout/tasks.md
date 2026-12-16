@@ -22,10 +22,10 @@
 
 ## 4. Import Midea with history
 
-- [ ] 4.1 Same filter-repo rewrite for `C:\turbo\TurboMidea`: `src/TurboMidea` → `src/Patchbay.Midea`, `tests/TurboMidea.Tests` → `src/Patchbay.Midea.Tests`, `samples/TurboMidea.Sample` → `samples/Patchbay.Midea.Sample`, `docs/` → `docs/midea/`, rest → `import/midea/`, tags prefixed `Patchbay.Midea-`; verify `git log --stat` in the clone
-- [ ] 4.2 Merge into `monorepo`; verify `git log --oneline -- src/Patchbay.Midea` shows the original history
-- [ ] 4.3 Rename projects and namespaces to `Patchbay.Midea*`, add all three projects to `Patchbay.slnx`, move onto shared props and central versions; verify clean Release build, all Midea tests pass, and `git grep -i turbomidea -- src test samples` finds nothing
-- [ ] 4.4 Move Midea's README to `src/Patchbay.Midea/README.md` with the Patchbay logo block, update the sample's Dockerfile and `docker-compose.yml` paths, delete `import/midea/`; verify `dotnet pack` yields `Patchbay.Midea` with icon, README and license, and `docker compose build` builds both sample images
+- [x] 4.1 Same filter-repo rewrite for `C:\turbo\TurboMidea`: `src/TurboMidea` → `src/Patchbay.Midea`, `tests/TurboMidea.Tests` → `src/Patchbay.Midea.Tests`, `samples/TurboMidea.Sample` → `samples/Patchbay.Midea.Sample`, `docs/` → `docs/midea/`, rest → `import/midea/`, tags prefixed `Patchbay.Midea-`; verify `git log --stat` in the clone
+- [x] 4.2 Merge into `monorepo`; verify `git log --oneline -- src/Patchbay.Midea` shows the original history
+- [x] 4.3 Rename projects and namespaces to `Patchbay.Midea*`, add all three projects to `Patchbay.slnx`, move onto shared props and central versions; verify clean Release build, all Midea tests pass, and `git grep -i turbomidea -- src test samples` finds nothing
+- [x] 4.4 Move Midea's README to `src/Patchbay.Midea/README.md` with the Patchbay logo block, update the sample's Dockerfile and `docker-compose.yml` paths, delete `import/midea/`; verify `dotnet pack` yields `Patchbay.Midea` with icon, README and license, and `docker compose build` builds both sample images
 
 ## 5. Branding
 
