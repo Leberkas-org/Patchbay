@@ -14,7 +14,7 @@ await cloud.LoginAsync("you@example.com", "your-password");
 
 var devices = await cloud.GetDevicesAsync();
 foreach (var d in devices)
-    Console.WriteLine($"{d.Name} — ID: {d.Id}, Type: {d.Type}, Online: {d.Online}");
+    Console.WriteLine($"{d.Name}, ID: {d.Id}, Type: {d.Type}, Online: {d.Online}");
 
 var creds = await cloud.GetTokenAsync(devices[0]);
 // creds.Token and creds.Key are the byte arrays you need
@@ -48,20 +48,20 @@ var cloud = new MSmartHomeClient(loggerFactory: myLoggerFactory);
 
 ## Session Persistence
 
-The cloud clients are stateless — they don't cache sessions to disk. If you want to avoid logging in on every app start, save `AccessToken`, `Uid`, `ApiUrl`, and `CloudDeviceId` after login and call `RestoreSession()` on the next start:
+The cloud clients are stateless. They don't cache sessions to disk. If you want to avoid logging in on every app start, save `AccessToken`, `Uid`, `ApiUrl`, and `CloudDeviceId` after login and call `RestoreSession()` on the next start:
 
 ```csharp
-// After login — save these values
+// After login, save these values
 var token = cloud.AccessToken;
 var uid = cloud.Uid;
 
-// Next app start — restore without logging in
+// On the next app start, restore without logging in
 cloud.RestoreSession(savedAccessToken, savedUid, savedApiUrl, savedCloudDeviceId);
 ```
 
 ## Finding the Device IP
 
-The cloud API gives you the device ID, token, and key — but not the local IP address. You need to find the AC on your network. Common approaches:
+The cloud API gives you the device ID, token, and key, but not the local IP address. You need to find the AC on your network. Common approaches:
 
 - Check your router's DHCP lease table
 - Use a network scanner like `nmap -sP 192.168.1.0/24`

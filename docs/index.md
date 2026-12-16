@@ -40,6 +40,8 @@ Every Patchbay library follows the same shape: a framed wire protocol as an Akka
 
 Each protocol ships as its own NuGet package, `Patchbay.<Protocol>`, with its own version and changelog.
 
+The shared connection plumbing lives in the `Patchbay` base package: one [connection model](/guide/connections) with state, automatic reconnect and request/response for every library, and a short path to [building a new protocol](/guide/building-a-protocol).
+
 ## Libraries and accents
 
 Each library has its own accent colour, used in its logo and in its section of these docs. The Patchbay icon stays the same for all of them.

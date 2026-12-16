@@ -18,6 +18,16 @@
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
+  <!-- Each package takes its version from the release-please manifest ("src/<Project>": "x.y.z"), so a package
+       that references another one in this repo depends on that one's released version. A global -p:Version
+       would also apply to referenced projects and must not be used for packing. -->
+  <PropertyGroup>
+    <_ReleaseManifest>$(MSBuildThisFileDirectory).release-please-manifest.json</_ReleaseManifest>
+    <_ReleaseManifestText Condition="Exists('$(_ReleaseManifest)')">$([System.IO.File]::ReadAllText('$(_ReleaseManifest)'))</_ReleaseManifestText>
+    <_ReleaseManifestPattern>"src/$([System.Text.RegularExpressions.Regex]::Escape('$(MSBuildProjectName)'))"\s*:\s*"([^"]+)"</_ReleaseManifestPattern>
+    <Version Condition="'$(Version)' == '' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_ReleaseManifestText)', '$(_ReleaseManifestPattern)'))">$([System.Text.RegularExpressions.Regex]::Match('$(_ReleaseManifestText)', '$(_ReleaseManifestPattern)').Result('$1'))</Version>
+  </PropertyGroup>
+
   <!-- Symbols and source link -->
   <PropertyGroup>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

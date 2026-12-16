@@ -45,7 +45,7 @@ if (response is StateResponse state)
 
 ## Setting State
 
-`SetStateCommand` uses nullable properties — only set the fields you want to change:
+`SetStateCommand` uses nullable properties. Only set the fields you want to change:
 
 ```csharp
 // Turn on in cool mode at 22°C

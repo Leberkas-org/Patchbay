@@ -49,7 +49,7 @@ public enum FanSpeed : byte
 ```
 
 ::: info Raw Values
-Some Midea devices may report fan speed values not in this enum. The raw byte value is always preserved — cast to `(byte)state.FanSpeed` to see it.
+Some Midea devices may report fan speed values not in this enum. The raw byte value is always preserved. Cast to `(byte)state.FanSpeed` to see it.
 :::
 
 ## `SwingMode`

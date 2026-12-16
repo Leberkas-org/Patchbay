@@ -1,6 +1,6 @@
 # Cloud API
 
-Cloud clients retrieve the device credentials (token + key) needed for local LAN communication. You only need to use these once — save the credentials for future use.
+Cloud clients retrieve the device credentials (token + key) needed for local LAN communication. You only need to use these once. Save the credentials for future use.
 
 ## `MSmartHomeClient`
 

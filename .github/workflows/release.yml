@@ -48,10 +48,13 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The version comes from .release-please-manifest.json at the tag (see Directory.Build.props). A global
+      # -p:Version would also stamp referenced packages, e.g. make Patchbay.Eiscp depend on Patchbay $VERSION.
       - name: Pack
         run: |
-          project="$PACKAGE_PATH/$(basename "$PACKAGE_PATH").csproj"
-          dotnet pack "$project" -c Release -p:Version="$VERSION" -o ./artifacts
+          name="$(basename "$PACKAGE_PATH")"
+          dotnet pack "$PACKAGE_PATH/$name.csproj" -c Release -o ./artifacts
+          test -f "./artifacts/$name.$VERSION.nupkg" || { echo "Packed version does not match $VERSION"; ls ./artifacts; exit 1; }
 
       - name: NuGet login (OIDC)
         uses: NuGet/login@v1

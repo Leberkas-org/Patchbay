@@ -32,7 +32,7 @@ Console.WriteLine($"Token: {Convert.ToHexString(creds.Token)}");
 Console.WriteLine($"Key:   {Convert.ToHexString(creds.Key)}");
 ```
 
-You only need to do this once — save the token, key, and device ID for future use.
+You only need to do this once. Save the token, key, and device ID for future use.
 
 ### 2. Connect and Control
 
@@ -80,6 +80,6 @@ await foreach (var msg in client.Responses.ReadAllAsync())
 
 ## Next Steps
 
-- [Cloud Login Guide](/midea/guide/cloud-login) — detailed MSmartHome and NetHome Plus login flows
-- [Device Control Guide](/midea/guide/device-control) — all commands and response handling patterns
-- [API Reference](/midea/reference/client-api) — full type documentation
+- [Cloud Login Guide](/midea/guide/cloud-login): detailed MSmartHome and NetHome Plus login flows
+- [Device Control Guide](/midea/guide/device-control): all commands and response handling patterns
+- [API Reference](/midea/reference/client-api): full type documentation

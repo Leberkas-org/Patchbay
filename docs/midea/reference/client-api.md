@@ -17,7 +17,7 @@ using var client = MideaClientBuilder.Create()
 
 | Method | Description |
 |--------|-------------|
-| `Create()` | Static factory — returns a new builder instance |
+| `Create()` | Static factory. Returns a new builder instance. |
 | `Host(string)` | Device IP address or hostname |
 | `Port(int)` | TCP port (default: 6444) |
 | `DeviceId(ulong)` | Device ID from cloud API |
@@ -59,7 +59,7 @@ await client.SendAsync(new QueryStateCommand());
 
 ### `SetStateCommand`
 
-Sets device state. All properties are nullable — only set what you want to change.
+Sets device state. All properties are nullable. Only set what you want to change.
 
 ```csharp
 public sealed record SetStateCommand : IMideaCommand

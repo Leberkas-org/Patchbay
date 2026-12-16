@@ -52,4 +52,4 @@ The `Address` is the start address of the read request. `Registers` contains the
 
 ## KillSwitch
 
-The `Source` is materialized with a `UniqueKillSwitch`. Call `Shutdown()` to stop polling cleanly. The underlying TCP connection is managed by the `ModbusClient` — stopping the poll source does not disconnect the client.
+The `Source` is materialized with a `UniqueKillSwitch`. Call `Shutdown()` to stop polling cleanly. The underlying TCP connection is managed by the `ModbusClient`. Stopping the poll source does not disconnect the client.

@@ -11,12 +11,14 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
     logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: 'Patchbay' },
     siteTitle: false,
     nav: [
+      { text: 'Guide', link: '/guide/connections', activeMatch: '^/guide/' },
       { text: 'Eiscp', link: '/eiscp/', activeMatch: '^/eiscp/' },
       { text: 'Modbus', link: '/modbus/', activeMatch: '^/modbus/' },
       { text: 'Midea', link: '/midea/', activeMatch: '^/midea/' },
       {
         text: 'NuGet',
         items: [
+          { text: 'Patchbay', link: 'https://www.nuget.org/packages/Patchbay' },
           { text: 'Patchbay.Eiscp', link: 'https://www.nuget.org/packages/Patchbay.Eiscp' },
           { text: 'Patchbay.Modbus', link: 'https://www.nuget.org/packages/Patchbay.Modbus' },
           { text: 'Patchbay.Midea', link: 'https://www.nuget.org/packages/Patchbay.Midea' },
@@ -24,11 +26,35 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
       },
     ],
     sidebar: {
+      '/guide/': [
+        {
+          text: 'Patchbay',
+          items: [
+            { text: 'Connections', link: '/guide/connections' },
+            { text: 'Building a protocol', link: '/guide/building-a-protocol' },
+          ],
+        },
+      ],
       '/eiscp/': [
         {
-          text: 'Patchbay.Eiscp',
+          text: 'Guide',
           items: [
             { text: 'Overview', link: '/eiscp/' },
+            { text: 'Getting Started', link: '/eiscp/getting-started' },
+          ],
+        },
+        {
+          text: 'Commands',
+          items: [
+            { text: 'Main Zone', link: '/eiscp/commands/main' },
+            { text: 'Zone 2', link: '/eiscp/commands/zone2' },
+            { text: 'Zone 3', link: '/eiscp/commands/zone3' },
+            { text: 'Zone 4', link: '/eiscp/commands/zone4' },
+            { text: 'Network and USB', link: '/eiscp/commands/net' },
+            { text: 'Dock', link: '/eiscp/commands/dock' },
+            { text: 'Port', link: '/eiscp/commands/port' },
+            { text: 'Blu-ray', link: '/eiscp/commands/blueray' },
+            { text: 'TV', link: '/eiscp/commands/tv' },
           ],
         },
       ],

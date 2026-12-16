@@ -1,56 +1,38 @@
 ---
-layout: home
-hero:
-  name: Patchbay.Modbus
-  text: Modbus TCP on Akka.Streams
-  tagline: Clean async API for simple use, raw streams for reactive pipelines.
-  image:
-    light: /icon.svg
-    dark: /icon-dark.svg
-    alt: Patchbay.Modbus
-  actions:
-    - theme: brand
-      text: Get Started
-      link: /modbus/getting-started
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/Leberkas-org/Patchbay
-
-features:
-  - title: Easy to use
-    details: Connect, read, done. No protocol details, no transaction IDs, no boilerplate.
-  - title: Stream-Native Polling
-    details: Fluent poll builder returns an Akka.Streams Source you compose into any pipeline.
-  - title: Built on Akka.Streams
-    details: TCP transport, MBAP framing, and backpressure handled by Akka.Streams internally.
-  - title: Built-in Change Detection
-    details: Apply ChangeDetectionStage to any poll source and only react when register values actually change.
-  - title: Backpressure Aware
-    details: Never overwhelm your device or your app. Akka.Streams propagates backpressure end-to-end from TCP to your code.
-  - title: Clean Connection Lifecycle
-    details: Actor-managed connections with IsConnected state, Disconnected events, and automatic cleanup of pending requests.
+title: Patchbay.Modbus
 ---
 
-## Why Patchbay.Modbus?
+![Patchbay Modbus](/modbus/logo.svg){.library-logo .light-only}
+![Patchbay Modbus](/modbus/logo-dark.svg){.library-logo .dark-only}
 
-Most .NET Modbus libraries give you a socket wrapper with synchronous reads.
-That works — until you need to poll dozens of registers, react to changes, compose multiple devices, or handle backpressure in a real production system.
+Read and write registers of PLCs, sensors and other Modbus TCP devices from your Akka.NET application. Simple
+reads are one `await`. Polling many registers becomes an Akka.Streams source you can filter and combine.
 
-**Patchbay.Modbus takes a different approach.** It's built from the ground up on [Akka.Streams](https://getakka.net/articles/streams/introduction.html), so every read, write, and poll flows through a composable, backpressure-aware pipeline. You get a simple `ReadAsync` / `WriteAsync` API for straightforward use cases — and full access to raw Akka.Streams flows when you need more control.
+## What you get
 
-### What sets it apart
+- **Simple reads and writes.** `ReadAsync` and `WriteAsync`, no function codes or transaction IDs in your code.
+- **Polling as a stream.** Describe what to poll and how often, and get an Akka.Streams `Source` back.
+- **Change detection.** React only when a register value actually changes.
+- **Backpressure.** A slow consumer slows down polling instead of piling up requests.
 
-| | Typical Modbus library | Patchbay.Modbus |
-|---|---|---|
-| **Polling** | Manual `while` loop with `Task.Delay` | Fluent `Poll()` builder → Akka.Streams `Source` |
-| **Change detection** | Roll your own diffing | Built-in `ChangeDetectionStage` |
-| **Backpressure** | None — slow consumers drop or queue unbounded | End-to-end via Akka.Streams |
-| **Connection lifecycle** | Try/catch around every call | Actor-supervised with `Disconnected` event |
-| **Composition** | One client, one device, manual orchestration | Compose sources, flows, and stages freely |
-| **Transaction IDs** | Exposed or manual | Handled internally — never in your code |
+## Install
 
-### Who is it for?
+```shell
+dotnet add package Patchbay.Modbus
+```
 
-- **IoT / SCADA applications** that poll many registers across devices and need to react to changes efficiently.
-- **Akka.NET users** who want Modbus to fit naturally into an existing actor system or stream topology.
-- **Anyone tired of writing polling loops** — define what to poll, get a reactive stream back, compose from there.
+## Example
+
+```csharp
+var client = new ModbusClient(actorSystem, new ModbusClientOptions { Host = "192.168.1.100", UnitId = 1 });
+client.Connect();
+
+ushort[] values = await client.ReadAsync(1000, 4);   // 4 holding registers from address 1000
+await client.WriteAsync(1005, 1);
+```
+
+## Read next
+
+- [**Getting Started**](./getting-started): connect, read, write, options.
+- [**Polling**](./polling): poll registers as a stream, with change detection.
+- [**Patchbay.Modbus vs NModbus**](./comparison): how it differs from a classic Modbus library.

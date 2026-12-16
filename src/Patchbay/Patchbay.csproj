@@ -4,6 +4,8 @@
     <RootNamespace>Patchbay</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>Patchbay</PackageId>
+    <!-- Until release-please lists it in the manifest -->
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
     <Description>Shared connection plumbing for the Patchbay family of Akka.Streams protocol clients: channel API, connection state, reconnect and request correlation</Description>
     <PackageTags>akka;streams;tcp;reconnect;protocol;patchbay</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

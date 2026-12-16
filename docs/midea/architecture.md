@@ -37,9 +37,9 @@ Responses are decoded in reverse order: `Decode8370 → PacketBuilder.Parse → 
 
 The `MideaBidiStage` is a stateful Akka.Streams `GraphStage` with two phases:
 
-**Phase 1 — Handshake:** On connect, the stage sends an 8370 handshake request (unencrypted token), receives the handshake response, and derives the TCP session key via `V3Security.DeriveTcpKey`. Commands are buffered during this phase.
+**Phase 1, handshake:** On connect, the stage sends an 8370 handshake request (unencrypted token), receives the handshake response, and derives the TCP session key via `V3Security.DeriveTcpKey`. Commands are buffered during this phase.
 
-**Phase 2 — Ready:** Commands are encoded through the full stack and pushed to TCP. Incoming bytes are framed, decoded, and pushed as `TaggedResponse` to the response channel.
+**Phase 2, ready:** Commands are encoded through the full stack and pushed to TCP. Incoming bytes are framed, decoded, and pushed as `TaggedResponse` to the response channel.
 
 ```mermaid
 graph LR

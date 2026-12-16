@@ -44,7 +44,7 @@ The client picks the correct Modbus function code automatically.
 ## Connection Lifecycle
 
 ```csharp
-client.Connect();                // synchronous — creates actor, materializes TCP stream
+client.Connect();                // synchronous: creates the actor and materializes the TCP stream
 Console.WriteLine(client.IsConnected); // true
 
 // React to disconnection
@@ -54,7 +54,7 @@ client.Disconnected += () => Console.WriteLine("Lost connection");
 client.Dispose();
 ```
 
-`Connect()` is synchronous because the TCP connection is established inside the Akka actor's `PreStart`, not on the calling thread. The actor owns the stream lifecycle — disposing the client stops the actor, which tears down the stream.
+`Connect()` is synchronous because the TCP connection is established inside the Akka actor's `PreStart`, not on the calling thread. The actor owns the stream lifecycle. Disposing the client stops the actor, which tears down the stream.
 
 ## Options
 
