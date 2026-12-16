@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Patchbay</PackageId>
+    <Description>Shared connection plumbing for the Patchbay family of Akka.Streams protocol clients: channel API, connection state, reconnect and request correlation</Description>
+    <PackageTags>akka;streams;tcp;reconnect;protocol;patchbay</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Patchbay.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akka.Streams" />
+    <PackageReference Include="Servus.Akka" />
+  </ItemGroup>
+
+</Project>

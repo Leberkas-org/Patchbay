@@ -61,7 +61,7 @@ Disposing a connection SHALL stop reconnecting, close the socket, complete the e
 - **THEN** no further attempt is made, the state is closed and the events reader completes
 
 ### Requirement: Testable without a device
-The base package SHALL let a protocol's tests run a connection against an in-memory peer that can accept, refuse or drop the connection and exchange bytes, without opening sockets.
+A connection SHALL accept a replacement transport, so a protocol's tests can run it against an in-memory peer that accepts, refuses or drops the connection and exchanges bytes, without opening sockets. The published package SHALL NOT contain test helpers.
 
 #### Scenario: Protocol test
 - **WHEN** a protocol test writes a command through a connection backed by the in-memory peer

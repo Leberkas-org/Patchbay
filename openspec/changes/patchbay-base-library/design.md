@@ -13,7 +13,6 @@ Today each library builds the same pipeline by hand. A stream-owner actor joins 
 Servus.Akka 0.4.0 (change `lean-tcp-transport`) provides:
 - `ITransportFactory` with in-stream lifecycle messages
 - `TcpTransport` and `ReconnectingTransport`
-- `FakeTransport`
 
 All are `ByteString` based.
 
@@ -75,7 +74,7 @@ When the transport gives up with a fatal error, the lifecycle stage fails the ev
 
 **Channel stages.** Akka's built-in `ChannelSource`/`ChannelSink` are used everywhere. Midea's copies are deleted when Midea migrates.
 
-**Testing.** `Patchbay.Testing.FakeDevice` wraps Servus.Akka's `FakeTransport` controller. `PatchbayConnection.Open` accepts an `ITransportFactory` override, so protocol tests run without sockets. It ships in the `Patchbay` package; a separate test package is not worth it at this size.
+**Testing.** No test code ships in the `Patchbay` package. `FakeDevice` and an in-memory `FakeTransport` live in `src/Patchbay.Testing`, a project that is never packed and is referenced by the repo's test projects. `PatchbayConnection.Open` accepts an `ITransportFactory` override, so protocol tests run without sockets.
 
 **Package and versioning.** `Patchbay` starts at 0.1.0, pre-1.0 until Modbus and Midea have migrated and the API has settled. `Patchbay.Eiscp` takes a minor bump for the additive `State`.
 

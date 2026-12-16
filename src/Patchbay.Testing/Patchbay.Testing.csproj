@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Test helpers shared by the test projects in this repo; never packed. -->
+  <PropertyGroup>
+    <RootNamespace>Patchbay.Testing</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay\Patchbay.csproj" />
+  </ItemGroup>
+
+</Project>

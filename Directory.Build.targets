@@ -19,12 +19,20 @@
 
   <!-- nuget.org renders neither HTML nor relative images: swap the README's leading
        <p align="center"> logo block for a Markdown image of branding/<library>/logo.png
+       (branding/logo.png for the base package)
        hosted on raw.githubusercontent.com -->
   <Target Name="AddPackageReadme">
-    <Error Condition="'$(PatchbayLibrary)' == ''" Text="Set PatchbayLibrary for $(MSBuildProjectName) to pick its branding/&lt;library&gt;/logo.png." />
-    <Error Condition="!Exists('$(MSBuildThisFileDirectory)branding\$(PatchbayLibrary)\logo.png')" Text="Missing branding/$(PatchbayLibrary)/logo.png for the $(PackageId) package README." />
+    <!-- The base package Patchbay uses the family logo branding/logo.png -->
     <PropertyGroup>
-      <_PatchbayLogoMarkdown>![Patchbay $(PatchbayLibrary.ToUpperInvariant())]($(PatchbayRawUrl)/branding/$(PatchbayLibrary)/logo.png)</_PatchbayLogoMarkdown>
+      <_PatchbayLogo Condition="'$(PackageId)' == 'Patchbay'">branding/logo.png</_PatchbayLogo>
+      <_PatchbayLogo Condition="'$(PackageId)' != 'Patchbay'">branding/$(PatchbayLibrary)/logo.png</_PatchbayLogo>
+      <_PatchbayLogoAlt Condition="'$(PackageId)' == 'Patchbay'">Patchbay</_PatchbayLogoAlt>
+      <_PatchbayLogoAlt Condition="'$(PackageId)' != 'Patchbay'">Patchbay $(PatchbayLibrary.ToUpperInvariant())</_PatchbayLogoAlt>
+    </PropertyGroup>
+    <Error Condition="'$(PackageId)' != 'Patchbay' and '$(PatchbayLibrary)' == ''" Text="Set PatchbayLibrary for $(MSBuildProjectName) to pick its branding/&lt;library&gt;/logo.png." />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)$(_PatchbayLogo)')" Text="Missing $(_PatchbayLogo) for the $(PackageId) package README." />
+    <PropertyGroup>
+      <_PatchbayLogoMarkdown>![$(_PatchbayLogoAlt)]($(PatchbayRawUrl)/$(_PatchbayLogo))</_PatchbayLogoMarkdown>
       <_ProjectReadme>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\README.md'))</_ProjectReadme>
       <_PackageReadme>$([System.Text.RegularExpressions.Regex]::Replace($(_ProjectReadme), '(?s)^\x3Cp align="center"\x3E.*?\x3C/p\x3E', '$(_PatchbayLogoMarkdown)'))</_PackageReadme>
       <_PackageReadmePath>$(IntermediateOutputPath)package\README.md</_PackageReadmePath>

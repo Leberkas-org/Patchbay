@@ -22,7 +22,7 @@ A user of the family gets a different connection behaviour per protocol, and eve
   - a lifecycle-aware stage for protocols that must act on connect, such as Midea's handshake
 - Optional commands a protocol sends after every (re)connect.
 - A request/response helper that matches replies to requests by a protocol-defined key, with a timeout. Modbus transaction IDs and Midea's tagged commands both fit it.
-- Test support: run any Patchbay protocol against the Servus.Akka fake transport.
+- Connections accept a replacement transport, so protocol tests run against an in-memory peer. The fake lives in an unpublished test helper project; no test code ships in the package.
 - `Patchbay.Eiscp` moves onto the base package as the first user. Its public API stays the same; it gains automatic reconnect and a connection state.
 - Out of scope:
   - moving Modbus and Midea onto the base (one change each, after `monorepo-layout`)

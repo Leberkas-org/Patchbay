@@ -2,12 +2,15 @@
 
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Overridable so a local prerelease build can be tested with -p:ServusAkkaVersion=... -->
+    <ServusAkkaVersion Condition="'$(ServusAkkaVersion)' == ''">0.4.0</ServusAkkaVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Libraries">
     <PackageVersion Include="Akka.Streams" Version="1.5.68" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.23" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Servus.Akka" Version="$(ServusAkkaVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Eiscp code generator">

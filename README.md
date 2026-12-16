@@ -13,6 +13,7 @@ Every protocol ships as its own NuGet package, versioned and released independen
 
 | Library | Protocol | Package | Docs |
 |---|---|---|---|
+| [Patchbay](src/Patchbay/README.md) | Shared base: connection, reconnect, request/response, test support | [![NuGet](https://img.shields.io/nuget/v/Patchbay.svg)](https://www.nuget.org/packages/Patchbay) | [README](src/Patchbay/README.md) |
 | [Patchbay.Eiscp](src/Patchbay.Eiscp/README.md) | eISCP: Onkyo, Integra and Pioneer AV receivers | [![NuGet](https://img.shields.io/nuget/v/Patchbay.Eiscp.svg)](https://www.nuget.org/packages/Patchbay.Eiscp) | [README](src/Patchbay.Eiscp/README.md) |
 | [Patchbay.Modbus](src/Patchbay.Modbus/README.md) | Modbus TCP: PLCs, inverters, heat pumps and other industrial devices | [![NuGet](https://img.shields.io/nuget/v/Patchbay.Modbus.svg)](https://www.nuget.org/packages/Patchbay.Modbus) | [README](src/Patchbay.Modbus/README.md) |
 | [Patchbay.Midea](src/Patchbay.Midea/README.md) | Midea local LAN protocol (V3): Midea air conditioners | not yet published | [README](src/Patchbay.Midea/README.md) |

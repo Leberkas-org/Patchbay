@@ -14,7 +14,7 @@
 - [ ] 2.4 Wire `ReconnectingTransport` with the default options, and verify the tests for a device restart, the attempt limit (state closed, events reader fails naming the endpoint) and held-command replay order pass
 - [ ] 2.5 Implement connect commands and verify a test shows they precede replayed caller commands after a reconnect
 - [ ] 2.6 Implement disposal and verify the tests for dispose-while-reconnecting, write-after-dispose and no leftover actors or streams pass
-- [ ] 2.7 Add `FakeDevice` test support and verify one test drives a connection only through it
+- [ ] 2.7 Add `FakeDevice` in the unpacked `src/Patchbay.Testing` project and verify one test drives a connection only through it
 - [ ] 2.8 Add an integration test against a local TCP echo server that is stopped and restarted, and verify the connection returns to connected
 - [ ] 2.9 Write the "Connections" and "Building a protocol" docs pages and verify the docs site builds
 

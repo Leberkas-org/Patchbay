@@ -6,6 +6,13 @@
   "tag-separator": "-",
   "separate-pull-requests": true,
   "packages": {
+    "src/Patchbay": {
+      "component": "Patchbay",
+      "package-name": "Patchbay",
+      "initial-version": "0.1.0",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true
+    },
     "src/Patchbay.Eiscp": {
       "component": "Patchbay.Eiscp",
       "package-name": "Patchbay.Eiscp",
