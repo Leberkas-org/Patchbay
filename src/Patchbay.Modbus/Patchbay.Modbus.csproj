@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay.Modbus</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Patchbay.Modbus</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Akka.Streams-based Modbus TCP client for Akka.NET</Description>
+    <PackageTags>modbus;tcp;akka;streams;iot;scada;plc</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akka.Streams" />
+  </ItemGroup>
+
+</Project>

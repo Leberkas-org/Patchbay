@@ -16,9 +16,9 @@
 ## 3. Import Modbus with history
 
 - [x] 3.1 In a scratch clone of `C:\turbo\TurboModbus`, run `python -m git_filter_repo` to move `src/TurboModbus` to `src/Patchbay.Modbus`, `docs/` to `docs/modbus/`, and other root files to a holding folder `import/modbus/`, renaming tags with prefix `Patchbay.Modbus-`; verify `git log --stat` in the clone shows only rewritten paths
-- [ ] 3.2 Merge the rewritten clone into `monorepo` with `--allow-unrelated-histories`; verify `git log --oneline -- src/Patchbay.Modbus` shows the original 15-commit history
-- [ ] 3.3 Rename the project to `Patchbay.Modbus.csproj`, set package ID and root namespace `Patchbay.Modbus`, replace `TurboModbus` namespaces in code, add it to `Patchbay.slnx`, and move its settings onto the shared props; verify a clean Release build and `git grep -i turbomodbus -- src` finds nothing
-- [ ] 3.4 Move Modbus's README into `src/Patchbay.Modbus/README.md` with the Patchbay logo block and updated install/usage names, and delete Modbus's own workflows, solution, release config and Turbo logos from `import/modbus/`; verify `dotnet pack` of Modbus yields `Patchbay.Modbus` with icon, README and license, and `import/modbus/` is gone
+- [x] 3.2 Merge the rewritten clone into `monorepo` with `--allow-unrelated-histories`; verify `git log --oneline -- src/Patchbay.Modbus` shows the original 15-commit history
+- [x] 3.3 Rename the project to `Patchbay.Modbus.csproj`, set package ID and root namespace `Patchbay.Modbus`, replace `TurboModbus` namespaces in code, add it to `Patchbay.slnx`, and move its settings onto the shared props; verify a clean Release build and `git grep -i turbomodbus -- src` finds nothing
+- [x] 3.4 Move Modbus's README into `src/Patchbay.Modbus/README.md` with the Patchbay logo block and updated install/usage names, and delete Modbus's own workflows, solution, release config and Turbo logos from `import/modbus/`; verify `dotnet pack` of Modbus yields `Patchbay.Modbus` with icon, README and license, and `import/modbus/` is gone
 
 ## 4. Import Midea with history
 

@@ -22,3 +22,14 @@ Thumbs.db
 
 ## Tmp
 tmp/
+
+## Packages
+*.nupkg
+*.snupkg
+artifacts/
+
+## Docs (VitePress)
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/public/likec4-views.js
