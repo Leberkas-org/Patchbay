@@ -1,5 +1,5 @@
 {
-  "src/Patchbay.Eiscp": "1.0.0",
+  "src/Patchbay.Eiscp": "1.1.0",
   "src/Patchbay.Modbus": "0.1.0",
   "src/Patchbay.Midea": "0.1.0"
 }
