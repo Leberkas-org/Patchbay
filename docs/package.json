@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@leberkas-org/vitepress-likec4": "^0.1.0",
+    "esbuild": "^0.28.0",
     "likec4": "^1.56.0",
     "vitepress": "^1.6.0"
   }
