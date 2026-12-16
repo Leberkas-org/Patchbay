@@ -18,11 +18,16 @@
     <LockfilePath>$(GeneratorDir)\Fetching\eiscp-commands.lock.json</LockfilePath>
     <EiscpYamlPath>$(BaseIntermediateOutputPath)eiscp-commands.yaml</EiscpYamlPath>
     <GeneratedSourcesDir>$(BaseIntermediateOutputPath)generated</GeneratedSourcesDir>
+    <CommandDocsDir>$(MSBuildThisFileDirectory)..\..\docs\eiscp\commands</CommandDocsDir>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Akka.Streams" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay\Patchbay.csproj" />
   </ItemGroup>
 
   <!-- Build the generator first; do not reference its DLL at runtime -->
@@ -50,7 +55,7 @@
           Inputs="$(EiscpYamlPath);@(GeneratorTool)"
           Outputs="$(GeneratedSourcesDir)\.generated.marker">
     <MakeDir Directories="$(GeneratedSourcesDir)" />
-    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -c $(Configuration) --no-build -- generate --yaml &quot;$(EiscpYamlPath)&quot; --output &quot;$(GeneratedSourcesDir)&quot;" />
+    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -c $(Configuration) --no-build -- generate --yaml &quot;$(EiscpYamlPath)&quot; --output &quot;$(GeneratedSourcesDir)&quot; --docs &quot;$(CommandDocsDir)&quot;" />
     <Touch Files="$(GeneratedSourcesDir)\.generated.marker" AlwaysCreate="true" />
   </Target>
 

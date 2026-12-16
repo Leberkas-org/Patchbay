@@ -12,6 +12,7 @@ An [Akka.Streams](https://getakka.net/articles/streams/introduction.html)-based 
 - **Discovery**: finds receivers on the local network via UDP broadcast.
 - **Typed commands and events**: 280+ strongly-typed records (`SetMasterVolume`, `SystemPowerChanged`, …), generated from the community-maintained [onkyo-eiscp](https://github.com/mitchcapper/onkyo-eiscp) command catalog.
 - **Channel-based API**: write commands to a `ChannelWriter`, read events from a `ChannelReader`. Framing and backpressure stay inside the stream.
+- **Self-healing connection**: reconnects with backoff after the receiver restarts or the network drops, with an observable connection state.
 - **Akka.NET native**: runs on your existing `ActorSystem` and plugs into `Microsoft.Extensions.DependencyInjection`.
 
 Part of the **Patchbay** family of Akka.Streams protocol clients.
@@ -51,8 +52,8 @@ await using var receiver = factory.Connect(endpoint);
 ### Send commands
 
 ```csharp
-await receiver.Commands.WriteAsync(new SetSystemPower("01"));     // power on
-await receiver.Commands.WriteAsync(new SetInputSelector("10"));   // BD/DVD
+await receiver.Commands.WriteAsync(new SetSystemPower(SystemPower.On));
+await receiver.Commands.WriteAsync(new SetInputSelector(InputSelector.Dvd));
 await receiver.Commands.WriteAsync(new SetMasterVolume(30));
 
 await receiver.Commands.WriteAsync(new MasterVolumeQuery());      // ask for current state
@@ -86,6 +87,28 @@ await foreach (var evt in receiver.Events.ReadAllAsync())
 
 ```csharp
 await receiver.Commands.WriteAsync(new RawEiscpCommand("PWR", "QSTN"));
+```
+
+### Connection state and reconnect
+
+The connection is made in the background and re-made on its own when the receiver restarts or the network drops; commands written meanwhile are sent once it is back.
+
+```csharp
+await receiver.WaitUntilConnectedAsync();
+Console.WriteLine(receiver.State);   // Connecting, Connected, Reconnecting or Closed
+
+await foreach (var state in receiver.StateChanges.ReadAllAsync())
+    Console.WriteLine($"Receiver is {state}");
+```
+
+To start every (re)connect with the receiver's current power, volume and input, opt in to status queries. `Connection` takes the reconnect settings of the underlying [Patchbay](https://www.nuget.org/packages/Patchbay) connection, for example an attempt limit:
+
+```csharp
+await using var receiver = factory.Connect(endpoint, new EiscpConnectionOptions
+{
+    QueryStatusOnConnect = true,
+    Connection = new ConnectionOptions { Reconnect = ConnectionOptions.DefaultReconnect with { MaxAttempts = 5 } }
+});
 ```
 
 `Patchbay.Eiscp.CommandCatalog` lists every known command, its valid values and the receiver models that support it, which is handy for building UIs.

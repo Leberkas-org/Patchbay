@@ -18,15 +18,18 @@ internal static class CommandEmitter
         sb.AppendLine("namespace Patchbay.Eiscp.Commands;");
         sb.AppendLine();
 
-        var hasRange = spec.Values.Any(v => v.IsRange);
-        var hasEnum = spec.Values.Any(v => !v.IsRange && !v.IsQuery && IsEnumLike(v));
-
-        if (hasRange)
-            EmitRangeCommand(sb, spec, typeName, desc);
-        else if (hasEnum)
-            EmitEnumCommand(sb, spec, typeName, desc);
-        else
-            EmitSimpleCommand(sb, spec, typeName, desc);
+        switch (CommandClassifier.Classify(spec))
+        {
+            case CommandKind.Level:
+                EmitRangeCommand(sb, spec, typeName, desc);
+                break;
+            case CommandKind.Choice:
+                EmitEnumCommand(sb, spec, typeName, desc);
+                break;
+            case CommandKind.Text:
+                EmitSimpleCommand(sb, spec, typeName, desc);
+                break;
+        }
 
         EmitQuery(sb, spec, typeName, desc);
 
@@ -53,10 +56,10 @@ internal static class CommandEmitter
         sb.AppendLine("/// <summary>");
         sb.AppendLine($"/// {desc}");
         sb.AppendLine("/// </summary>");
-        sb.AppendLine($"public sealed record Set{typeName}(string Value) : IEiscpCommand");
+        sb.AppendLine($"public sealed record Set{typeName}({typeName} Value) : IEiscpCommand");
         sb.AppendLine("{");
         sb.AppendLine($"    public string Code => \"{spec.Code}\";");
-        sb.AppendLine("    public string Parameter => Value;");
+        sb.AppendLine($"    public string Parameter => {typeName}Codes.ToCode(Value);");
         sb.AppendLine("}");
         sb.AppendLine();
     }
@@ -90,7 +93,4 @@ internal static class CommandEmitter
         sb.AppendLine("}");
     }
 
-    private static bool IsEnumLike(ValueSpec v) =>
-        v.Names.Count > 0 && v.Key != "UP" && v.Key != "DOWN" &&
-        !v.Key.Contains('{');
 }

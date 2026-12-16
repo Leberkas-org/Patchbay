@@ -1,6 +1,8 @@
 using Patchbay.Eiscp.Generator.Catalog;
 using Patchbay.Eiscp.Generator.Commands;
 using Patchbay.Eiscp.Generator.Dispatch;
+using Patchbay.Eiscp.Generator.Docs;
+using Patchbay.Eiscp.Generator.Enums;
 using Patchbay.Eiscp.Generator.Events;
 using Patchbay.Eiscp.Generator.Reading;
 
@@ -8,7 +10,7 @@ namespace Patchbay.Eiscp.Generator;
 
 internal static class CodeGenerator
 {
-    public static void Generate(string yamlPath, string outputDir)
+    public static void Generate(string yamlPath, string outputDir, string? docsDir = null)
     {
         var (specs, modelSets) = YamlReader.ReadFromFile(yamlPath);
 
@@ -27,6 +29,11 @@ internal static class CodeGenerator
             var commandCode = CommandEmitter.Emit(spec);
             File.WriteAllText(Path.Combine(commandsDir, $"{typeName}.g.cs"), commandCode);
 
+            if (CommandClassifier.Classify(spec) == CommandKind.Choice)
+            {
+                File.WriteAllText(Path.Combine(commandsDir, $"{typeName}.Values.g.cs"), EnumEmitter.Emit(spec));
+            }
+
             var eventCode = EventEmitter.Emit(spec);
             File.WriteAllText(Path.Combine(eventsDir, $"{typeName}Changed.g.cs"), eventCode);
 
@@ -40,5 +47,11 @@ internal static class CodeGenerator
         File.WriteAllText(Path.Combine(outputDir, "CommandCatalog.g.cs"), catalogCode);
 
         Console.WriteLine($"Generated {emitted} command/event pairs + catalog + dispatcher in {outputDir}");
+
+        if (docsDir is not null)
+        {
+            DocsEmitter.Generate(specs, docsDir);
+            Console.WriteLine($"Generated command reference pages in {docsDir}");
+        }
     }
 }

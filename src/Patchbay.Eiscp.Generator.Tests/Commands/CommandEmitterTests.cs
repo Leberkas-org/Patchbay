@@ -32,7 +32,7 @@ public class CommandEmitterTests
     }
 
     [Fact]
-    public void EmitsStringCommand()
+    public void EmitsEnumCommandForFixedValues()
     {
         var spec = new CommandSpec
         {
@@ -51,8 +51,9 @@ public class CommandEmitterTests
 
         var code = CommandEmitter.Emit(spec);
 
-        Assert.Contains("public sealed record SetSystemPower(string Value) : IEiscpCommand", code);
+        Assert.Contains("public sealed record SetSystemPower(SystemPower Value) : IEiscpCommand", code);
         Assert.Contains("public string Code => \"PWR\";", code);
+        Assert.Contains("public string Parameter => SystemPowerCodes.ToCode(Value);", code);
         Assert.Contains("public sealed record SystemPowerQuery()", code);
     }
 

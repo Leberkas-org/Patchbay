@@ -3,16 +3,25 @@ using Akka.Actor;
 using Patchbay.Eiscp.Commands;
 using Patchbay.Eiscp.Discovery;
 using Patchbay.Eiscp.Events;
+using Servus.Akka.Transport;
 
 namespace Patchbay.Eiscp.Connection;
 
 public sealed class EiscpClientFactory : IEiscpClientFactory
 {
     private readonly ActorSystem _system;
+    private readonly ITransportFactory? _transport;
 
     public EiscpClientFactory(ActorSystem system)
     {
         _system = system;
+    }
+
+    /// <summary>For tests: connects through <paramref name="transport"/> instead of TCP.</summary>
+    internal EiscpClientFactory(ActorSystem system, ITransportFactory transport)
+    {
+        _system = system;
+        _transport = transport;
     }
 
     public Task<IReadOnlyList<EiscpEndpoint>> DiscoverAsync(
@@ -22,15 +31,39 @@ public sealed class EiscpClientFactory : IEiscpClientFactory
         return EiscpDiscovery.DiscoverAsync(timeout, ct);
     }
 
-    public IEiscpConnection Connect(EiscpEndpoint endpoint)
+    public IEiscpConnection Connect(EiscpEndpoint endpoint) => Connect(endpoint, new EiscpConnectionOptions());
+
+    public IEiscpConnection Connect(EiscpEndpoint endpoint, EiscpConnectionOptions options)
     {
-        var commandChannel = Channel.CreateBounded<IEiscpCommand>(64);
-        var eventChannel = Channel.CreateBounded<IEiscpEvent>(256);
+        ArgumentNullException.ThrowIfNull(endpoint);
+        ArgumentNullException.ThrowIfNull(options);
 
-        var streamOwner = _system.ActorOf(
-            StreamOwnerActor.Props(endpoint, commandChannel.Reader, eventChannel.Writer),
-            $"eiscp-{endpoint.Address}-{endpoint.Port}");
+        var connectionOptions = _transport is null
+            ? options.Connection
+            : options.Connection with { Transport = _transport };
 
-        return new EiscpConnection(endpoint, streamOwner, commandChannel, eventChannel.Reader);
+        var connection = PatchbayConnection.Open(
+            _system,
+            endpoint.Address.ToString(),
+            endpoint.Port,
+            EiscpProtocol.Create(endpoint.TerminatorOverride, options.QueryStatusOnConnect),
+            connectionOptions);
+
+        return new Connection(endpoint, connection);
+    }
+
+    private sealed class Connection(EiscpEndpoint endpoint, IPatchbayConnection<IEiscpCommand, IEiscpEvent> inner)
+        : IEiscpConnection
+    {
+        public EiscpEndpoint Endpoint { get; } = endpoint;
+        public ChannelWriter<IEiscpCommand> Commands => inner.Commands;
+        public ChannelReader<IEiscpEvent> Events => inner.Events;
+        public ConnectionState State => inner.State;
+        public ChannelReader<ConnectionState> StateChanges => inner.StateChanges;
+
+        public Task WaitUntilConnectedAsync(CancellationToken cancellationToken = default) =>
+            inner.WaitUntilConnectedAsync(cancellationToken);
+
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
     }
 }

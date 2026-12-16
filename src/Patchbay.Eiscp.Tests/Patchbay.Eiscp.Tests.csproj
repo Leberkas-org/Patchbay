@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Patchbay.Eiscp\Patchbay.Eiscp.csproj" />
+    <ProjectReference Include="..\Patchbay.Testing\Patchbay.Testing.csproj" />
   </ItemGroup>
 
 </Project>
