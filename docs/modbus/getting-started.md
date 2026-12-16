@@ -3,14 +3,14 @@
 ## Install
 
 ```bash
-dotnet add package TurboModbus
+dotnet add package Patchbay.Modbus
 ```
 
 ## Connect and Read
 
 ```csharp
 using Akka.Actor;
-using TurboModbus;
+using Patchbay.Modbus;
 
 var system = ActorSystem.Create("my-app");
 var client = new ModbusClient(system, new ModbusClientOptions

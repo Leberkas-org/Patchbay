@@ -1,20 +1,20 @@
 ---
 layout: home
 hero:
-  name: TurboModbus
+  name: Patchbay.Modbus
   text: Modbus TCP on Akka.Streams
   tagline: Clean async API for simple use, raw streams for reactive pipelines.
   image:
-    light: /logo_square.svg
-    dark: /logo_square-dark.svg
-    alt: TurboModbus
+    light: /icon.svg
+    dark: /icon-dark.svg
+    alt: Patchbay.Modbus
   actions:
     - theme: brand
       text: Get Started
-      link: /getting-started
+      link: /modbus/getting-started
     - theme: alt
       text: View on GitHub
-      link: https://github.com/leberkas-org/TurboModbus
+      link: https://github.com/Leberkas-org/Patchbay
 
 features:
   - title: Easy to use
@@ -31,16 +31,16 @@ features:
     details: Actor-managed connections with IsConnected state, Disconnected events, and automatic cleanup of pending requests.
 ---
 
-## Why TurboModbus?
+## Why Patchbay.Modbus?
 
 Most .NET Modbus libraries give you a socket wrapper with synchronous reads.
 That works — until you need to poll dozens of registers, react to changes, compose multiple devices, or handle backpressure in a real production system.
 
-**TurboModbus takes a different approach.** It's built from the ground up on [Akka.Streams](https://getakka.net/articles/streams/introduction.html), so every read, write, and poll flows through a composable, backpressure-aware pipeline. You get a simple `ReadAsync` / `WriteAsync` API for straightforward use cases — and full access to raw Akka.Streams flows when you need more control.
+**Patchbay.Modbus takes a different approach.** It's built from the ground up on [Akka.Streams](https://getakka.net/articles/streams/introduction.html), so every read, write, and poll flows through a composable, backpressure-aware pipeline. You get a simple `ReadAsync` / `WriteAsync` API for straightforward use cases — and full access to raw Akka.Streams flows when you need more control.
 
 ### What sets it apart
 
-| | Typical Modbus library | TurboModbus |
+| | Typical Modbus library | Patchbay.Modbus |
 |---|---|---|
 | **Polling** | Manual `while` loop with `Task.Delay` | Fluent `Poll()` builder → Akka.Streams `Source` |
 | **Change detection** | Roll your own diffing | Built-in `ChangeDetectionStage` |

@@ -9,17 +9,17 @@
 ## Install
 
 ```bash
-dotnet add package TurboMidea
+dotnet add package Patchbay.Midea
 ```
 
 ## Quick Start
 
 ### 1. Get Device Credentials from the Cloud
 
-Before you can talk to the AC over LAN, you need the device's **token** and **key** from the Midea cloud. TurboMidea includes cloud clients for this:
+Before you can talk to the AC over LAN, you need the device's **token** and **key** from the Midea cloud. Patchbay.Midea includes cloud clients for this:
 
 ```csharp
-using TurboMidea.Cloud;
+using Patchbay.Midea.Cloud;
 
 using var cloud = new MSmartHomeClient();
 await cloud.LoginAsync("you@example.com", "your-password");
@@ -38,7 +38,7 @@ You only need to do this once — save the token, key, and device ID for future 
 
 ```csharp
 using Akka.Actor;
-using TurboMidea;
+using Patchbay.Midea;
 
 using var system = ActorSystem.Create("myapp");
 using var client = MideaClientBuilder.Create()
@@ -80,6 +80,6 @@ await foreach (var msg in client.Responses.ReadAllAsync())
 
 ## Next Steps
 
-- [Cloud Login Guide](/guide/cloud-login) — detailed MSmartHome and NetHome Plus login flows
-- [Device Control Guide](/guide/device-control) — all commands and response handling patterns
-- [API Reference](/reference/client-api) — full type documentation
+- [Cloud Login Guide](/midea/guide/cloud-login) — detailed MSmartHome and NetHome Plus login flows
+- [Device Control Guide](/midea/guide/device-control) — all commands and response handling patterns
+- [API Reference](/midea/reference/client-api) — full type documentation

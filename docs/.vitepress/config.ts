@@ -1,0 +1,83 @@
+import { defineConfig } from 'vitepress'
+import { withLikeC4 } from '@leberkas-org/vitepress-likec4'
+
+export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfig({
+  title: 'Patchbay',
+  description: 'Akka.Streams-based protocol clients for Akka.NET',
+  base: '/Patchbay/',
+  appearance: 'dark',
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/Patchbay/icon.svg' }]],
+  themeConfig: {
+    logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: 'Patchbay' },
+    siteTitle: false,
+    nav: [
+      { text: 'Eiscp', link: '/eiscp/', activeMatch: '^/eiscp/' },
+      { text: 'Modbus', link: '/modbus/', activeMatch: '^/modbus/' },
+      { text: 'Midea', link: '/midea/', activeMatch: '^/midea/' },
+      {
+        text: 'NuGet',
+        items: [
+          { text: 'Patchbay.Eiscp', link: 'https://www.nuget.org/packages/Patchbay.Eiscp' },
+          { text: 'Patchbay.Modbus', link: 'https://www.nuget.org/packages/Patchbay.Modbus' },
+          { text: 'Patchbay.Midea', link: 'https://www.nuget.org/packages/Patchbay.Midea' },
+        ],
+      },
+    ],
+    sidebar: {
+      '/eiscp/': [
+        {
+          text: 'Patchbay.Eiscp',
+          items: [
+            { text: 'Overview', link: '/eiscp/' },
+          ],
+        },
+      ],
+      '/modbus/': [
+        {
+          text: 'Guide',
+          items: [
+            { text: 'Overview', link: '/modbus/' },
+            { text: 'Getting Started', link: '/modbus/getting-started' },
+            { text: 'Polling', link: '/modbus/polling' },
+            { text: 'Streams', link: '/modbus/streams' },
+          ],
+        },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'API', link: '/modbus/api' },
+            { text: 'Architecture', link: '/modbus/architecture' },
+            { text: 'Patchbay.Modbus vs NModbus', link: '/modbus/comparison' },
+          ],
+        },
+      ],
+      '/midea/': [
+        {
+          text: 'Guide',
+          items: [
+            { text: 'Overview', link: '/midea/' },
+            { text: 'Getting Started', link: '/midea/getting-started' },
+            { text: 'Cloud Login', link: '/midea/guide/cloud-login' },
+            { text: 'Device Control', link: '/midea/guide/device-control' },
+            { text: 'Observability', link: '/midea/guide/observability' },
+          ],
+        },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Architecture', link: '/midea/architecture' },
+            { text: 'Client API', link: '/midea/reference/client-api' },
+            { text: 'Cloud API', link: '/midea/reference/cloud-api' },
+            { text: 'Device State', link: '/midea/reference/device-state' },
+          ],
+        },
+      ],
+    },
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/Leberkas-org/Patchbay' },
+    ],
+    footer: {
+      message: 'Released under the Apache 2.0 License.',
+    },
+  },
+}))

@@ -1,6 +1,6 @@
 # Polling
 
-TurboModbus provides a fluent polling API that returns an Akka.Streams `Source`.
+Patchbay.Modbus provides a fluent polling API that returns an Akka.Streams `Source`.
 
 ## Basic Polling
 

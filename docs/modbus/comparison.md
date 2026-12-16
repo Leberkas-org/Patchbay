@@ -1,12 +1,12 @@
-# TurboModbus vs NModbus
+# Patchbay.Modbus vs NModbus
 
-TurboModbus is not a drop-in replacement for NModbus. It focuses on a narrower set of Modbus operations but adds a reactive, stream-based architecture that NModbus does not offer.
+Patchbay.Modbus is not a drop-in replacement for NModbus. It focuses on a narrower set of Modbus operations but adds a reactive, stream-based architecture that NModbus does not offer.
 
 ## Feature Comparison
 
 ### Function Codes
 
-| Function Code | TurboModbus | NModbus |
+| Function Code | Patchbay.Modbus | NModbus |
 |---|:---:|:---:|
 | FC01 Read Coils | - | yes |
 | FC02 Read Discrete Inputs | - | yes |
@@ -22,7 +22,7 @@ TurboModbus is not a drop-in replacement for NModbus. It focuses on a narrower s
 
 ### Transport
 
-| Transport | TurboModbus | NModbus |
+| Transport | Patchbay.Modbus | NModbus |
 |---|:---:|:---:|
 | TCP | yes | yes |
 | UDP | - | yes |
@@ -31,21 +31,21 @@ TurboModbus is not a drop-in replacement for NModbus. It focuses on a narrower s
 
 ### Roles
 
-| Role | TurboModbus | NModbus |
+| Role | Patchbay.Modbus | NModbus |
 |---|:---:|:---:|
 | Client / Master | yes | yes |
 | Server / Slave | - | yes |
 
 ### Data Types
 
-| Feature | TurboModbus | NModbus |
+| Feature | Patchbay.Modbus | NModbus |
 |---|:---:|:---:|
 | Raw ushort registers | yes | yes |
 | Float / Double / UInt32 helpers | - | yes |
 
 ### Architecture
 
-| Feature | TurboModbus | NModbus |
+| Feature | Patchbay.Modbus | NModbus |
 |---|:---:|:---:|
 | Reactive streaming (Akka.Streams) | yes | - |
 | Backpressure-aware pipeline | yes | - |
@@ -55,6 +55,6 @@ TurboModbus is not a drop-in replacement for NModbus. It focuses on a narrower s
 
 ## When to Use Which
 
-**Choose TurboModbus** when you need a high-throughput TCP client with reactive streaming, automatic polling, and change detection -- for example, continuously reading sensor data from industrial devices with backpressure handling.
+**Choose Patchbay.Modbus** when you need a high-throughput TCP client with reactive streaming, automatic polling, and change detection -- for example, continuously reading sensor data from industrial devices with backpressure handling.
 
 **Choose NModbus** when you need broad protocol coverage (coils, serial transports, server role) or are working with devices that require function codes beyond register read/write.

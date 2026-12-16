@@ -1,0 +1,66 @@
+/* Patchbay family accent (blue); each library section overrides it with its own */
+:root {
+  --pb-accent: #47aef8;
+  --pb-accent-2: #2f9ae9;
+  --pb-accent-3: #1a86d6;
+  --pb-accent-soft: rgba(71, 174, 248, 0.14);
+}
+
+html[data-library='modbus'] {
+  --pb-accent: #e8770e;
+  --pb-accent-2: #d06a0c;
+  --pb-accent-3: #b85d0a;
+  --pb-accent-soft: rgba(232, 119, 14, 0.14);
+}
+
+html[data-library='midea'] {
+  --pb-accent: #8b5cf6;
+  --pb-accent-2: #7c4ef0;
+  --pb-accent-3: #6d3fe6;
+  --pb-accent-soft: rgba(139, 92, 246, 0.14);
+}
+
+:root,
+.dark {
+  --vp-c-brand-1: var(--pb-accent);
+  --vp-c-brand-2: var(--pb-accent-2);
+  --vp-c-brand-3: var(--pb-accent-3);
+  --vp-c-brand-soft: var(--pb-accent-soft);
+
+  --vp-button-brand-bg: var(--pb-accent-3);
+  --vp-button-brand-hover-bg: var(--pb-accent-2);
+  --vp-button-brand-active-bg: var(--pb-accent-3);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(135deg, var(--pb-accent), var(--pb-accent-2));
+  --vp-home-hero-image-background-image: linear-gradient(135deg, var(--pb-accent-soft), transparent);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.VPNavBar .wrapper {
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+.VPNavBarTitle .logo {
+  height: 40px;
+}
+
+.accent-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 3px;
+  vertical-align: -0.1em;
+  margin-right: 0.35em;
+}
+
+.dark .light-only,
+html:not(.dark) .dark-only {
+  display: none;
+}
+
+.library-logo {
+  width: 360px;
+  max-width: 100%;
+}

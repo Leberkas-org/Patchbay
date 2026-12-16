@@ -1,16 +1,20 @@
 ---
 layout: home
 hero:
-  name: TurboMidea
+  name: Patchbay.Midea
   text: Control Midea AC over Local LAN
   tagline: Reactive Akka.Streams client for the Midea V3 protocol — no cloud required at runtime
+  image:
+    light: /icon.svg
+    dark: /icon-dark.svg
+    alt: Patchbay.Midea
   actions:
     - theme: brand
       text: Get Started
-      link: /getting-started
+      link: /midea/getting-started
     - theme: alt
       text: View on GitHub
-      link: https://github.com/Leberkas-org/TurboMidea
+      link: https://github.com/Leberkas-org/Patchbay
 
 features:
   - title: Local LAN Protocol

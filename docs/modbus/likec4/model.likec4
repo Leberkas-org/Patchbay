@@ -8,7 +8,7 @@ model {
     description "PLC, sensor, or other Modbus TCP slave"
   }
 
-  turboModbus = component "TurboModbus" {
+  turboModbus = component "Patchbay.Modbus" {
     description "High-performance Modbus TCP client on Akka.Streams"
 
     client = api "ModbusClient" {

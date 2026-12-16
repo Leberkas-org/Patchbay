@@ -1,12 +1,12 @@
 # Device Control
 
-Once you have the device credentials from the [cloud login](/guide/cloud-login), you can connect and control the AC over LAN.
+Once you have the device credentials from the [cloud login](/midea/guide/cloud-login), you can connect and control the AC over LAN.
 
 ## Connecting
 
 ```csharp
 using Akka.Actor;
-using TurboMidea;
+using Patchbay.Midea;
 
 using var system = ActorSystem.Create("myapp");
 using var client = MideaClientBuilder.Create()

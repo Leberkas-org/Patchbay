@@ -40,7 +40,7 @@
 
 ## 7. Docs site
 
-- [ ] 7.1 Turn `docs/` into one VitePress site from Modbus's setup: family landing page, sections `/eiscp/`, `/modbus/`, `/midea/`, Patchbay logos and accents, base path `/Patchbay/`; Eiscp section from its README; verify `npm run build` in `docs/` succeeds with no dead-link warnings
+- [x] 7.1 Turn `docs/` into one VitePress site from Modbus's setup: family landing page, sections `/eiscp/`, `/modbus/`, `/midea/`, Patchbay logos and accents, base path `/Patchbay/`; Eiscp section from its README; verify `npm run build` in `docs/` succeeds with no dead-link warnings
 - [ ] 7.2 Add `docs.yml` deploying the site to GitHub Pages on changes under `docs/`; verify with `npm run preview` locally that every section opens
 
 ## 8. Integration check

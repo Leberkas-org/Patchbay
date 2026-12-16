@@ -1,0 +1,51 @@
+---
+layout: home
+hero:
+  name: Patchbay
+  text: Protocol clients for Akka.NET
+  tagline: Akka.Streams-based clients that plug devices into your existing ActorSystem. One package per protocol, released independently.
+  image:
+    light: /icon.svg
+    dark: /icon-dark.svg
+    alt: Patchbay
+  actions:
+    - theme: brand
+      text: Eiscp
+      link: /eiscp/
+    - theme: alt
+      text: Modbus
+      link: /modbus/
+    - theme: alt
+      text: Midea
+      link: /midea/
+
+features:
+  - title: Patchbay.Eiscp
+    details: eISCP client for Onkyo, Integra and Pioneer AV receivers. Discovery, 280+ typed commands and events, channel-based API.
+    link: /eiscp/
+    linkText: Eiscp docs
+  - title: Patchbay.Modbus
+    details: Modbus TCP client with async reads and writes, stream-based polling and built-in change detection.
+    link: /modbus/
+    linkText: Modbus docs
+  - title: Patchbay.Midea
+    details: Local LAN (V3) client for Midea air conditioners, with cloud helpers to fetch the device token and key.
+    link: /midea/
+    linkText: Midea docs
+---
+
+## One family, one approach
+
+Every Patchbay library follows the same shape: a framed wire protocol as an Akka.Streams `BidiFlow` over a transport, a strongly typed command and event model on top, and an API that runs on the `ActorSystem` you already have. The goal is easy use from Akka.NET, not raw performance.
+
+Each protocol ships as its own NuGet package, `Patchbay.<Protocol>`, with its own version and changelog.
+
+## Libraries and accents
+
+Each library has its own accent colour, used in its logo and in its section of these docs. The Patchbay icon stays the same for all of them.
+
+| Library | Accent | Package |
+|---|---|---|
+| [Patchbay.Eiscp](/eiscp/) | <span class="accent-swatch" style="background:#47aef8"></span> `#47aef8` blue | [Patchbay.Eiscp](https://www.nuget.org/packages/Patchbay.Eiscp) |
+| [Patchbay.Modbus](/modbus/) | <span class="accent-swatch" style="background:#e8770e"></span> `#e8770e` orange | [Patchbay.Modbus](https://www.nuget.org/packages/Patchbay.Modbus) |
+| [Patchbay.Midea](/midea/) | <span class="accent-swatch" style="background:#8b5cf6"></span> `#8b5cf6` purple | not yet published |

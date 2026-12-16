@@ -1,6 +1,6 @@
 # Architecture
 
-TurboMidea is a .NET library that communicates with Midea air conditioners over the local LAN using the V3 (8370) protocol. It uses Akka.Streams for reactive, backpressure-aware data flow.
+Patchbay.Midea is a .NET library that communicates with Midea air conditioners over the local LAN using the V3 (8370) protocol. It uses Akka.Streams for reactive, backpressure-aware data flow.
 
 ## Data Flow
 
@@ -67,14 +67,14 @@ An idle timeout (3 minutes) detects half-open TCP connections where the device s
 
 | Component | Namespace | Responsibility |
 |-----------|-----------|---------------|
-| `MideaClientBuilder` | `TurboMidea` | Fluent API to configure and build a client |
-| `MideaClient` | `TurboMidea` | Public API: send commands, receive responses |
-| `StreamOwnerActor` | `TurboMidea` | Akka actor that materializes the stream pipeline |
-| `MideaBidiStage` | `TurboMidea.Transport` | BidiFlow: handshake + encode/decode |
-| `V3Security` | `TurboMidea.Protocol` | 8370 framing, AES-CBC, TCP key derivation |
-| `PacketBuilder` | `TurboMidea.Protocol` | 5A5A packet build/parse, AES-ECB, MD5 |
-| `AcMessageBuilder` | `TurboMidea.Protocol` | 0xAA message serialization with CRC-8 |
-| `AcResponseParser` | `TurboMidea.Protocol` | C0/A0/A1 response body parsing |
-| `MSmartHomeClient` | `TurboMidea.Cloud` | MSmartHome cloud login + device discovery |
-| `NetHomePlusClient` | `TurboMidea.Cloud` | NetHome Plus cloud login + device discovery |
-| `MideaTelemetry` | `TurboMidea` | OpenTelemetry ActivitySource + Meter |
+| `MideaClientBuilder` | `Patchbay.Midea` | Fluent API to configure and build a client |
+| `MideaClient` | `Patchbay.Midea` | Public API: send commands, receive responses |
+| `StreamOwnerActor` | `Patchbay.Midea` | Akka actor that materializes the stream pipeline |
+| `MideaBidiStage` | `Patchbay.Midea.Transport` | BidiFlow: handshake + encode/decode |
+| `V3Security` | `Patchbay.Midea.Protocol` | 8370 framing, AES-CBC, TCP key derivation |
+| `PacketBuilder` | `Patchbay.Midea.Protocol` | 5A5A packet build/parse, AES-ECB, MD5 |
+| `AcMessageBuilder` | `Patchbay.Midea.Protocol` | 0xAA message serialization with CRC-8 |
+| `AcResponseParser` | `Patchbay.Midea.Protocol` | C0/A0/A1 response body parsing |
+| `MSmartHomeClient` | `Patchbay.Midea.Cloud` | MSmartHome cloud login + device discovery |
+| `NetHomePlusClient` | `Patchbay.Midea.Cloud` | NetHome Plus cloud login + device discovery |
+| `MideaTelemetry` | `Patchbay.Midea` | OpenTelemetry ActivitySource + Meter |

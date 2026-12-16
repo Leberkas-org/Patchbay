@@ -1,7 +1,7 @@
 views {
 
   view index {
-    title "TurboModbus Overview"
+    title "Patchbay.Modbus Overview"
     include
       userCode,
       turboModbus,

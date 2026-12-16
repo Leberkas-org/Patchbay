@@ -1,6 +1,6 @@
 # Observability
 
-TurboMidea uses `Microsoft.Extensions.Logging.ILogger` for structured logging and `System.Diagnostics.ActivitySource` for OpenTelemetry traces and metrics.
+Patchbay.Midea uses `Microsoft.Extensions.Logging.ILogger` for structured logging and `System.Diagnostics.ActivitySource` for OpenTelemetry traces and metrics.
 
 ## Logging
 
@@ -37,14 +37,14 @@ Key log events:
 
 ## OpenTelemetry Traces
 
-TurboMidea exports traces via `System.Diagnostics.ActivitySource` named `"TurboMidea"`.
+Patchbay.Midea exports traces via `System.Diagnostics.ActivitySource` named `"Patchbay.Midea"`.
 
 Register with your OpenTelemetry SDK:
 
 ```csharp
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
-        .AddSource("TurboMidea")
+        .AddSource("Patchbay.Midea")
         .AddConsoleExporter());
 ```
 
@@ -57,12 +57,12 @@ Spans:
 
 ## OpenTelemetry Metrics
 
-Metrics via `System.Diagnostics.Metrics.Meter` named `"TurboMidea"`:
+Metrics via `System.Diagnostics.Metrics.Meter` named `"Patchbay.Midea"`:
 
 ```csharp
 builder.Services.AddOpenTelemetry()
     .WithMetrics(metrics => metrics
-        .AddMeter("TurboMidea")
+        .AddMeter("Patchbay.Midea")
         .AddConsoleExporter());
 ```
 

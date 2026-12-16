@@ -1,13 +1,13 @@
 # Cloud Login
 
-To communicate with a Midea AC over LAN, you need three pieces of information from the Midea cloud: **device ID**, **token**, and **key**. TurboMidea includes clients for the two main Midea cloud platforms.
+To communicate with a Midea AC over LAN, you need three pieces of information from the Midea cloud: **device ID**, **token**, and **key**. Patchbay.Midea includes clients for the two main Midea cloud platforms.
 
 ## MSmartHome (Recommended)
 
 The MSmartHome app is the most common Midea cloud platform. Use `MSmartHomeClient`:
 
 ```csharp
-using TurboMidea.Cloud;
+using Patchbay.Midea.Cloud;
 
 using var cloud = new MSmartHomeClient();
 await cloud.LoginAsync("you@example.com", "your-password");
@@ -29,7 +29,7 @@ MSmartHome silently truncates passwords to 20 characters. If your password is lo
 If you use the NetHome Plus (Midea Air) app:
 
 ```csharp
-using TurboMidea.Cloud;
+using Patchbay.Midea.Cloud;
 
 using var cloud = new NetHomePlusClient();
 await cloud.LoginAsync("you@example.com", "your-password");

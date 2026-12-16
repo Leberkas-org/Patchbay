@@ -79,7 +79,7 @@ public sealed record SetStateCommand : IMideaCommand
 
 ### `StateResponse`
 
-Contains the current `DeviceState`. See [Device State](/reference/device-state).
+Contains the current `DeviceState`. See [Device State](/midea/reference/device-state).
 
 ```csharp
 public sealed record StateResponse(DeviceState State) : IMideaResponse;
