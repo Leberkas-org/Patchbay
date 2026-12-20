@@ -4,4 +4,5 @@
   "src/Patchbay.Midea": "1.1.0",
   "src/Patchbay": "1.1.0",
   "src/Patchbay.HomeConnect": "1.1.0"
+  "src/Patchbay.HomeConnect.AspNetCore": "1.1.0"
 }
