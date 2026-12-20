@@ -9,32 +9,35 @@
     "src/Patchbay": {
       "component": "Patchbay",
       "package-name": "Patchbay",
-      "release-as": "1.1.0",
       "initial-version": "0.1.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
     "src/Patchbay.Eiscp": {
       "component": "Patchbay.Eiscp",
-      "package-name": "Patchbay.Eiscp",
-      "release-as": "1.1.0",
-      "last-release-sha": "85181b17648af85139956b0b2804ff11744cc259"
+      "package-name": "Patchbay.Eiscp"
     },
     "src/Patchbay.Modbus": {
       "component": "Patchbay.Modbus",
       "package-name": "Patchbay.Modbus",
-      "release-as": "1.1.0",
       "bump-minor-pre-major": true,
-      "bump-patch-for-minor-pre-major": true,
-      "last-release-sha": "9035bc30efb464912a5e3d07da6e0a07d6f2f3e2"
+      "bump-patch-for-minor-pre-major": true
     },
     "src/Patchbay.Midea": {
       "component": "Patchbay.Midea",
       "package-name": "Patchbay.Midea",
-      "release-as": "1.1.0",
       "bump-minor-pre-major": true,
-      "bump-patch-for-minor-pre-major": true,
-      "last-release-sha": "9035bc30efb464912a5e3d07da6e0a07d6f2f3e2"
+      "bump-patch-for-minor-pre-major": true
+    },
+    "src/Patchbay.HomeConnect": {
+      "component": "Patchbay.HomeConnect",
+      "package-name": "Patchbay.HomeConnect",
+      "release-as": "1.1.0"
+    },
+    "src/Patchbay.HomeConnect.AspNetCore": {
+      "component": "Patchbay.HomeConnect.AspNetCore",
+      "package-name": "Patchbay.HomeConnect.AspNetCore",
+      "release-as": "1.1.0"
     }
   }
 }

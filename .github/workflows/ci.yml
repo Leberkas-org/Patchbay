@@ -23,4 +23,4 @@ jobs:
         run: dotnet build Patchbay.slnx --no-restore -c Release
 
       - name: Test
-        run: dotnet test Patchbay.slnx --no-build -c Release
+        run: dotnet test --solution Patchbay.slnx --no-build -c Release

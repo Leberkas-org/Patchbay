@@ -29,7 +29,7 @@ public abstract class ActorSystemTest : IAsyncLifetime
         }
     };
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public async Task DisposeAsync() => await System.Terminate();
+    public async ValueTask DisposeAsync() => await System.Terminate();
 }

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay.HomeConnect</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Patchbay.HomeConnect</PackageId>
+    <Description>Channel-based streaming client for the Home Connect API, built on Akka.Streams</Description>
+    <PackageTags>homeconnect;home-connect;bosch;siemens;appliances;akka;streams;iot</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Patchbay.HomeConnect.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akka.Streams" />
+  </ItemGroup>
+
+</Project>

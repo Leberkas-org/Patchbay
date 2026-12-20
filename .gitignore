@@ -35,3 +35,7 @@ node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 docs/public/likec4-views.js
+
+## Secrets (OAuth client secrets, refresh tokens)
+.env
+**/.tokens/

@@ -15,6 +15,7 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
       { text: 'Eiscp', link: '/eiscp/', activeMatch: '^/eiscp/' },
       { text: 'Modbus', link: '/modbus/', activeMatch: '^/modbus/' },
       { text: 'Midea', link: '/midea/', activeMatch: '^/midea/' },
+      { text: 'HomeConnect', link: '/homeconnect/', activeMatch: '^/homeconnect/' },
       {
         text: 'NuGet',
         items: [
@@ -22,6 +23,8 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
           { text: 'Patchbay.Eiscp', link: 'https://www.nuget.org/packages/Patchbay.Eiscp' },
           { text: 'Patchbay.Modbus', link: 'https://www.nuget.org/packages/Patchbay.Modbus' },
           { text: 'Patchbay.Midea', link: 'https://www.nuget.org/packages/Patchbay.Midea' },
+          { text: 'Patchbay.HomeConnect', link: 'https://www.nuget.org/packages/Patchbay.HomeConnect' },
+          { text: 'Patchbay.HomeConnect.AspNetCore', link: 'https://www.nuget.org/packages/Patchbay.HomeConnect.AspNetCore' },
         ],
       },
     ],
@@ -95,6 +98,23 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
             { text: 'Client API', link: '/midea/reference/client-api' },
             { text: 'Cloud API', link: '/midea/reference/cloud-api' },
             { text: 'Device State', link: '/midea/reference/device-state' },
+          ],
+        },
+      ],
+      '/homeconnect/': [
+        {
+          text: 'Guide',
+          items: [
+            { text: 'Overview', link: '/homeconnect/' },
+            { text: 'Getting Started', link: '/homeconnect/getting-started' },
+            { text: 'Usage Patterns', link: '/homeconnect/usage-patterns' },
+            { text: 'OAuth', link: '/homeconnect/oauth' },
+          ],
+        },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Builder', link: '/homeconnect/builder' },
           ],
         },
       ],

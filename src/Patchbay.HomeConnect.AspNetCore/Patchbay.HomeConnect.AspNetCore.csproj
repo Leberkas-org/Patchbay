@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay.HomeConnect.AspNetCore</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Patchbay.HomeConnect.AspNetCore</PackageId>
+    <!-- Shares the Home Connect branding -->
+    <PatchbayLibrary>homeconnect</PatchbayLibrary>
+    <Description>Maps the Home Connect OAuth callback as an ASP.NET Core endpoint for Patchbay.HomeConnect</Description>
+    <PackageTags>homeconnect;home-connect;oauth;aspnetcore;akka;iot</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay.HomeConnect\Patchbay.HomeConnect.csproj" />
+  </ItemGroup>
+
+</Project>

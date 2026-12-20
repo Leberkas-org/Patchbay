@@ -20,6 +20,13 @@ html[data-library='midea'] {
   --pb-accent-soft: rgba(139, 92, 246, 0.14);
 }
 
+html[data-library='homeconnect'] {
+  --pb-accent: #14b8a6;
+  --pb-accent-2: #11a595;
+  --pb-accent-3: #0e9284;
+  --pb-accent-soft: rgba(20, 184, 166, 0.14);
+}
+
 :root,
 .dark {
   --vp-c-brand-1: var(--pb-accent);

@@ -26,9 +26,9 @@ public sealed class EiscpConnectionTests : IAsyncLifetime
 
     private readonly ActorSystem _system = ActorSystem.Create("eiscp-tests", "akka.loglevel = WARNING");
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public async Task DisposeAsync() => await _system.Terminate();
+    public async ValueTask DisposeAsync() => await _system.Terminate();
 
     private static async Task<EiscpMessage> NextMessageAsync(FakeDevice device) =>
         EiscpFrame.Decode(await device.ReceiveAsync().WaitAsync(Patience));

@@ -11,7 +11,7 @@ export default {
     const route = useRoute()
     watchEffect(() => {
       if (typeof document === 'undefined') return
-      const match = route.path.match(/\/(eiscp|modbus|midea)\//)
+      const match = route.path.match(/\/(eiscp|modbus|midea|homeconnect)\//)
       document.documentElement.dataset.library = match ? match[1] : 'patchbay'
     })
   },

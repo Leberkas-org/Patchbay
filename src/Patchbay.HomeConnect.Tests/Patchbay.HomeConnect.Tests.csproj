@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1707;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="Akka.TestKit.Xunit" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- For the callback endpoint test of Patchbay.HomeConnect.AspNetCore -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay.HomeConnect\Patchbay.HomeConnect.csproj" />
+    <ProjectReference Include="..\Patchbay.HomeConnect.AspNetCore\Patchbay.HomeConnect.AspNetCore.csproj" />
+  </ItemGroup>
+
+</Project>

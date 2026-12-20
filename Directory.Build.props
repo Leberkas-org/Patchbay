@@ -7,6 +7,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- Test projects (<Project>.Tests) are xUnit v3 executables run on Microsoft Testing Platform -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <!-- xUnit1051 asks for TestContext.Current.CancellationToken on every call that takes a token;
+         the tests use their own timeouts instead -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+
   <!-- Package metadata; only library projects opt in with IsPackable=true -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>

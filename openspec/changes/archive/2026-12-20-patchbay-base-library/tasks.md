@@ -2,9 +2,9 @@
 
 ## 1. Setup
 
-- [ ] 1.1 Confirm `monorepo-layout` is applied and Servus.Akka 0.4.0 is on NuGet, and verify `dotnet package search Servus.Akka --exact-match` lists 0.4.0
+- [x] 1.1 Confirm `monorepo-layout` is applied and Servus.Akka 0.4.0 is on NuGet, and verify `dotnet package search Servus.Akka --exact-match` lists 0.4.0
 - [x] 1.2 Add `src/Patchbay` and `src/Patchbay.Tests` to `Patchbay.slnx` with Servus.Akka 0.4.0 in `Directory.Packages.props`, and verify `dotnet build Patchbay.slnx` succeeds
-- [ ] 1.3 Register `Patchbay` as a release-please package starting at 0.1.0 and verify the release-please config validates in a dry run
+- [x] 1.3 Register `Patchbay` as a release-please package (released at 1.1.0 to align with the family, not 0.1.0) and verify the release-please config validates in a dry run
 
 ## 2. Connection core
 
@@ -28,9 +28,9 @@
 - [x] 4.1 Rewrite `EiscpClientFactory.Connect` on `PatchbayConnection` with the Eiscp codec, delete `StreamOwnerActor` and `EiscpConnection`, and verify the existing Eiscp tests pass unchanged
 - [x] 4.2 Add `State` to `IEiscpConnection` and the opt-in status queries on connect, and verify a fake-transport test sees the queries after a reconnect
 - [x] 4.3 Verify the README usage example still compiles and connecting twice to the same receiver no longer fails on actor names
-- [ ] 4.4 Run the sample against a real receiver, unplug and replug its network cable, and verify events resume without restarting the sample
+- [ ] 4.4 (Skipped: the maintainer decided against the cable test) Run the sample against a real receiver, unplug and replug its network cable, and verify events resume without restarting the sample
 
 ## 5. Release
 
-- [ ] 5.1 Verify CI passes and the release PR proposes `Patchbay` 0.1.0 and `Patchbay.Eiscp` 1.1.0
-- [ ] 5.2 After the release, verify both packages are on nuget.org with icon and README, and that `Patchbay.Eiscp` lists `Patchbay` as a dependency
+- [x] 5.1 Verify CI passes and the release PR proposes `Patchbay` 1.1.0 and `Patchbay.Eiscp` 1.1.0
+- [x] 5.2 After the release, verify both packages are on nuget.org with icon and README, and that `Patchbay.Eiscp` lists `Patchbay` as a dependency
