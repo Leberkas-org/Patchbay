@@ -4,7 +4,7 @@
 
 - [x] 1.1 Confirm `add-connection-polling` is implemented (`Poll` exists in `src/Patchbay`) before starting
 - [x] 1.2 Create `src/Patchbay.E3dc` and `src/Patchbay.E3dc.Tests` (xUnit v3, MTP), add both to `Patchbay.slnx`, add `BouncyCastle.Cryptography` and `System.IO.Hashing` with pinned versions to `Directory.Packages.props`; verify `dotnet build Patchbay.slnx -c Release` passes
-- [x] 1.3 Add the release-please entry for `src/Patchbay.E3dc` (component `Patchbay.E3dc`, pre-1.0 bumps) (initial version 0.1.0; the manifest entry is added by release-please at the first release, like the base package); verify `dotnet pack src/Patchbay.E3dc -c Release` produces `Patchbay.E3dc.<version>.nupkg` with icon, README and Apache-2.0 license
+- [x] 1.3 Add the release-please entry for `src/Patchbay.E3dc` (component `Patchbay.E3dc`, pre-1.0 bumps) (initial version 1.0.0; the manifest entry is added by release-please at the first release, like the base package); verify `dotnet pack src/Patchbay.E3dc -c Release` produces `Patchbay.E3dc.<version>.nupkg` with icon, README and Apache-2.0 license
 
 ## 2. Protocol core
 

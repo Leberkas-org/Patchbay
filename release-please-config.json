@@ -32,9 +32,7 @@
     "src/Patchbay.E3dc": {
       "component": "Patchbay.E3dc",
       "package-name": "Patchbay.E3dc",
-      "initial-version": "0.1.0",
-      "bump-minor-pre-major": true,
-      "bump-patch-for-minor-pre-major": true
+      "initial-version": "1.0.0"
     },
     "src/Patchbay.HomeConnect": {
       "component": "Patchbay.HomeConnect",

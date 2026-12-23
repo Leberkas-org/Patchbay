@@ -55,7 +55,7 @@ A new `image` job in `release.yml`, alongside `publish`, runs only when `paths_r
 
 ### Packaging and release
 
-- release-please entry `src/Patchbay.E3dc`, component `Patchbay.E3dc`, starting pre-1.0 with `bump-minor-pre-major` like Modbus and Midea.
+- release-please entry `src/Patchbay.E3dc`, component `Patchbay.E3dc`, starting at 1.0.0 (`initial-version`), since the API comes from the already released `e3dc.net`.
 - `BouncyCastle.Cryptography` and `System.IO.Hashing` go into `Directory.Packages.props` with pinned versions instead of today's floating `2.*` and `9.*`.
 - Tests move from xUnit v2 + FluentAssertions to xUnit v3 on Microsoft Testing Platform like the other test projects; the existing protocol tests (crypt, frame, data item, data type, tag, request, snapshots) carry over.
 
