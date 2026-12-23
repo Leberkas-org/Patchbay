@@ -12,6 +12,7 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
     siteTitle: false,
     nav: [
       { text: 'Guide', link: '/guide/connections', activeMatch: '^/guide/' },
+      { text: 'E3dc', link: '/e3dc/', activeMatch: '^/e3dc/' },
       { text: 'Eiscp', link: '/eiscp/', activeMatch: '^/eiscp/' },
       { text: 'Modbus', link: '/modbus/', activeMatch: '^/modbus/' },
       { text: 'Midea', link: '/midea/', activeMatch: '^/midea/' },
@@ -20,6 +21,7 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
         text: 'NuGet',
         items: [
           { text: 'Patchbay', link: 'https://www.nuget.org/packages/Patchbay' },
+          { text: 'Patchbay.E3dc', link: 'https://www.nuget.org/packages/Patchbay.E3dc' },
           { text: 'Patchbay.Eiscp', link: 'https://www.nuget.org/packages/Patchbay.Eiscp' },
           { text: 'Patchbay.Modbus', link: 'https://www.nuget.org/packages/Patchbay.Modbus' },
           { text: 'Patchbay.Midea', link: 'https://www.nuget.org/packages/Patchbay.Midea' },
@@ -34,9 +36,51 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
           text: 'Patchbay',
           items: [
             { text: 'Connections', link: '/guide/connections' },
+            { text: 'Polling', link: '/guide/polling' },
             { text: 'Building a protocol', link: '/guide/building-a-protocol' },
           ],
-            { text: 'Polling', link: '/guide/polling' },
+        },
+      ],
+      '/e3dc/': [
+        {
+          text: 'Guide',
+          items: [
+            { text: 'Overview', link: '/e3dc/' },
+            { text: 'Getting Started', link: '/e3dc/getting-started' },
+            { text: 'Requests', link: '/e3dc/requests' },
+            { text: 'Polling', link: '/e3dc/polling' },
+            { text: 'Typed Snapshots', link: '/e3dc/snapshots' },
+            { text: 'Dashboard', link: '/e3dc/dashboard' },
+          ],
+        },
+        {
+          text: 'RSCP Protocol',
+          items: [
+            { text: 'Overview', link: '/e3dc/protocol/overview' },
+            { text: 'Frame Format', link: '/e3dc/protocol/frame-format' },
+            { text: 'Data Types', link: '/e3dc/protocol/data-types' },
+            { text: 'Encryption', link: '/e3dc/protocol/encryption' },
+            { text: 'Authentication', link: '/e3dc/protocol/authentication' },
+          ],
+        },
+        {
+          text: 'Tag Reference',
+          collapsed: true,
+          items: [
+            { text: 'Overview', link: '/e3dc/protocol/tags/' },
+            { text: 'EMS (energy)', link: '/e3dc/protocol/tags/ems' },
+            { text: 'PVI (inverter)', link: '/e3dc/protocol/tags/pvi' },
+            { text: 'BAT (battery)', link: '/e3dc/protocol/tags/bat' },
+            { text: 'PM (power meter)', link: '/e3dc/protocol/tags/pm' },
+            { text: 'DB (history)', link: '/e3dc/protocol/tags/db' },
+            { text: 'WB (wallbox)', link: '/e3dc/protocol/tags/wb' },
+            { text: 'DCDC (converter)', link: '/e3dc/protocol/tags/dcdc' },
+            { text: 'INFO (device)', link: '/e3dc/protocol/tags/info' },
+            { text: 'EP (emergency power)', link: '/e3dc/protocol/tags/ep' },
+            { text: 'HA (home automation)', link: '/e3dc/protocol/tags/ha' },
+            { text: 'SYS (system)', link: '/e3dc/protocol/tags/sys' },
+            { text: 'UM (updates)', link: '/e3dc/protocol/tags/um' },
+          ],
         },
       ],
       '/eiscp/': [

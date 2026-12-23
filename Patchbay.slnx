@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Patchbay/Patchbay.csproj" />
+    <Project Path="src/Patchbay.E3dc/Patchbay.E3dc.csproj" />
+    <Project Path="src/Patchbay.E3dc.Tests/Patchbay.E3dc.Tests.csproj" />
     <Project Path="src/Patchbay.Eiscp/Patchbay.Eiscp.csproj" />
     <Project Path="src/Patchbay.Eiscp.Generator/Patchbay.Eiscp.Generator.csproj" />
     <Project Path="src/Patchbay.Eiscp.Generator.Tests/Patchbay.Eiscp.Generator.Tests.csproj" />
@@ -15,6 +17,7 @@
     <Project Path="src/Patchbay.Tests/Patchbay.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/Patchbay.E3dc.Dashboard/Patchbay.E3dc.Dashboard.csproj" />
     <Project Path="samples/Patchbay.Eiscp.WebRemote/Patchbay.Eiscp.WebRemote.csproj" />
     <Project Path="samples/Patchbay.HomeConnect.Sample/Patchbay.HomeConnect.Sample.csproj" />
     <Project Path="samples/Patchbay.Midea.Sample/Patchbay.Midea.Sample.csproj" />

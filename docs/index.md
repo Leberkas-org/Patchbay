@@ -21,6 +21,9 @@ hero:
     - theme: alt
       text: HomeConnect
       link: /homeconnect/
+    - theme: alt
+      text: E3dc
+      link: /e3dc/
 
 features:
   - title: Patchbay.Eiscp
@@ -39,6 +42,10 @@ features:
     details: Home Connect cloud client for Bosch, Siemens, Neff and Gaggenau appliances. Typed commands, live events and a built-in OAuth flow.
     link: /homeconnect/
     linkText: HomeConnect docs
+  - title: Patchbay.E3dc
+    details: RSCP client for E3DC S10 home batteries. Encrypted requests, polling tiers, typed snapshots and a ready-made dashboard image.
+    link: /e3dc/
+    linkText: E3dc docs
 ---
 
 ## One family, one approach
@@ -59,3 +66,4 @@ Each library has its own accent colour, used in its logo and in its section of t
 | [Patchbay.Modbus](/modbus/) | <span class="accent-swatch" style="background:#e8770e"></span> `#e8770e` orange | [Patchbay.Modbus](https://www.nuget.org/packages/Patchbay.Modbus) |
 | [Patchbay.Midea](/midea/) | <span class="accent-swatch" style="background:#8b5cf6"></span> `#8b5cf6` purple | not yet published |
 | [Patchbay.HomeConnect](/homeconnect/) | <span class="accent-swatch" style="background:#14b8a6"></span> `#14b8a6` teal | not yet published |
+| [Patchbay.E3dc](/e3dc/) | <span class="accent-swatch" style="background:#22c55e"></span> `#22c55e` green | not yet published |

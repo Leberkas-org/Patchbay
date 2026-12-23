@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay.E3dc</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Patchbay.E3dc</PackageId>
+    <Description>Akka.Streams-based RSCP client for E3DC S10 home battery systems</Description>
+    <PackageTags>e3dc;rscp;s10;home-battery;solar;akka;streams;iot</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Patchbay.E3dc.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akka.Streams" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
+    <PackageReference Include="System.IO.Hashing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay\Patchbay.csproj" />
+  </ItemGroup>
+
+</Project>

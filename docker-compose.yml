@@ -33,6 +33,20 @@ services:
       - homeconnect-tokens:/data
     restart: "no"
 
+  e3dc-dashboard:
+    build:
+      context: .
+      dockerfile: samples/Patchbay.E3dc.Dashboard/Dockerfile
+    ports:
+      - "5091:8080"
+    # Set E3DC__Host, E3DC__User, E3DC__Password and E3DC__RscpKey, for example in a .env file
+    environment:
+      - E3DC__Host=${E3DC_HOST:-192.168.1.100}
+      - E3DC__User=${E3DC_USER:-}
+      - E3DC__Password=${E3DC_PASSWORD:-}
+      - E3DC__RscpKey=${E3DC_RSCP_KEY:-}
+    restart: unless-stopped
+
 volumes:
   midea-session-data:
   homeconnect-tokens:

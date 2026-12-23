@@ -65,3 +65,42 @@ jobs:
       # Pushing the .nupkg also pushes the matching .snupkg from the same folder
       - name: Push to NuGet
         run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  # The E3dc dashboard sample ships as a container image with every Patchbay.E3dc release
+  image:
+    needs: release-please
+    if: ${{ contains(fromJSON(needs.release-please.outputs.paths_released || '[]'), 'src/Patchbay.E3dc') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG_NAME: ${{ fromJSON(needs.release-please.outputs.all)['src/Patchbay.E3dc--tag_name'] }}
+      VERSION: ${{ fromJSON(needs.release-please.outputs.all)['src/Patchbay.E3dc--version'] }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG_NAME }}
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/leberkas-org/e3dc-dashboard
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.VERSION }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.VERSION }}
+            type=raw,value=latest
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: samples/Patchbay.E3dc.Dashboard/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

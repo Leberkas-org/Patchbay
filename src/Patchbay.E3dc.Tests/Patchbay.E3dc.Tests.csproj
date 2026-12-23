@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Patchbay.E3dc.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay.E3dc\Patchbay.E3dc.csproj" />
+    <ProjectReference Include="..\Patchbay.Testing\Patchbay.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

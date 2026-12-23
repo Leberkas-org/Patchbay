@@ -13,6 +13,13 @@ html[data-library='modbus'] {
   --pb-accent-soft: rgba(232, 119, 14, 0.14);
 }
 
+html[data-library='e3dc'] {
+  --pb-accent: #22c55e;
+  --pb-accent-2: #1eb053;
+  --pb-accent-3: #1a9a49;
+  --pb-accent-soft: rgba(34, 197, 94, 0.14);
+}
+
 html[data-library='midea'] {
   --pb-accent: #8b5cf6;
   --pb-accent-2: #7c4ef0;

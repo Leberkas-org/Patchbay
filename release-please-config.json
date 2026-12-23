@@ -29,6 +29,13 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
+    "src/Patchbay.E3dc": {
+      "component": "Patchbay.E3dc",
+      "package-name": "Patchbay.E3dc",
+      "initial-version": "0.1.0",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true
+    },
     "src/Patchbay.HomeConnect": {
       "component": "Patchbay.HomeConnect",
       "package-name": "Patchbay.HomeConnect",

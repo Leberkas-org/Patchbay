@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E3DC Energy Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-name">E3DC</div>
+    <div class="brand-tag">S10 PRO</div>
+    <div class="info-bar" id="sysInfo"></div>
+  </div>
+  <div class="conn"><div class="conn-dot" id="dot"></div><span id="connTxt">Offline</span></div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+  <button class="tab-btn" data-tab="history">History</button>
+  <button class="tab-btn" data-tab="explorer">Explorer</button>
+  <button class="tab-btn" data-tab="builder">Request Builder</button>
+</div>
+
+<!-- ── Dashboard Tab ── -->
+<div class="tab-pane active" id="tab-dashboard">
+
+<!-- ── Schematic ── -->
+<div class="section-label">Energy Flow</div>
+<div class="schematic reveal">
+  <div class="sch-layout">
+    <!-- Solar -->
+    <div class="node">
+      <div class="node-icon" id="iPv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="1" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="23" y2="12"/><line x1="4" y1="4" x2="6.5" y2="6.5"/><line x1="17.5" y1="17.5" x2="20" y2="20"/><line x1="4" y1="20" x2="6.5" y2="17.5"/><line x1="17.5" y1="6.5" x2="20" y2="4"/></svg></div>
+      <div class="node-name">Solar</div>
+      <div class="node-val vd" id="vPv">--<span class="u">W</span></div>
+    </div>
+
+    <!-- Pipe: Solar → Battery -->
+    <div class="pipe"><svg width="70" height="20"><line class="pipe-ln" id="lnPB" x1="0" y1="10" x2="58" y2="10"/><polygon class="pipe-ar" id="arPB" points="58,5 68,10 58,15"/></svg></div>
+    <div class="mpipe"><svg width="20" height="30"><line class="pipe-ln" id="mlnPB" x1="10" y1="0" x2="10" y2="20"/><polygon class="pipe-ar" id="marPB" points="5,20 10,28 15,20"/></svg></div>
+
+    <!-- Battery Radial -->
+    <div>
+      <div class="bat-radial">
+        <svg viewBox="0 0 160 160">
+          <circle class="bat-track" cx="80" cy="80" r="68"/>
+          <circle class="bat-fill" id="batRing" cx="80" cy="80" r="68" stroke-dasharray="427.3" stroke-dashoffset="427.3"/>
+        </svg>
+        <div class="bat-center">
+          <div class="bat-soc" id="batSoc">--%</div>
+          <div class="bat-power vd" id="batPow">--<span class="u">W</span></div>
+          <div class="bat-state vd" id="batSt">Idle</div>
+        </div>
+      </div>
+      <div class="bat-label">Battery</div>
+    </div>
+
+    <!-- Pipe: Battery → Home -->
+    <div class="pipe"><svg width="70" height="20"><line class="pipe-ln" id="lnBH" x1="0" y1="10" x2="58" y2="10"/><polygon class="pipe-ar" id="arBH" points="58,5 68,10 58,15"/></svg></div>
+    <div class="mpipe"><svg width="20" height="30"><line class="pipe-ln" id="mlnBH" x1="10" y1="0" x2="10" y2="20"/><polygon class="pipe-ar" id="marBH" points="5,20 10,28 15,20"/></svg></div>
+
+    <!-- Home -->
+    <div class="node">
+      <div class="node-icon" id="iHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 11v8a1 1 0 001 1h12a1 1 0 001-1v-8"/></svg></div>
+      <div class="node-name">Home</div>
+      <div class="node-val vd" id="vHome">--<span class="u">W</span></div>
+    </div>
+  </div>
+
+  <!-- Vertical pipe: Grid ↕ Battery (desktop) -->
+  <div class="vpipe">
+    <svg width="20" height="50"><line class="pipe-ln" id="lnGB" x1="10" y1="0" x2="10" y2="38"/><polygon class="pipe-ar" id="arGB" points="5,38 10,48 15,38"/></svg>
+  </div>
+  <!-- Vertical pipe: Grid (mobile) -->
+  <div class="mpipe"><svg width="20" height="30"><line class="pipe-ln" id="mlnGB" x1="10" y1="0" x2="10" y2="20"/><polygon class="pipe-ar" id="marGB" points="5,20 10,28 15,20"/></svg></div>
+  <div class="node" style="max-width:200px;margin:0 auto">
+    <div class="node-icon" id="iGrid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg></div>
+    <div class="node-name">Grid</div>
+    <div class="node-val vd" id="vGrid">--<span class="u">W</span></div>
+    <div class="node-state vd" id="sGrid">Idle</div>
+  </div>
+</div>
+
+<!-- ── Chart ── -->
+<hr class="divider">
+<div class="chart-box reveal">
+  <div class="chart-head">
+    <div class="section-label" style="margin:0">Power History</div>
+    <div class="chart-leg">
+      <div class="chart-li cpv">Solar</div>
+      <div class="chart-li cbat">Battery</div>
+      <div class="chart-li cgrid">Grid</div>
+      <div class="chart-li chome">Home</div>
+    </div>
+  </div>
+  <div class="chart-area"><canvas id="chart"></canvas></div>
+</div>
+
+<!-- ── Tiles ── -->
+<hr class="divider">
+<div class="section-label">Live Power</div>
+<div class="tiles reveal">
+  <div class="tile" id="tPv"><div class="tile-lbl">Solar <span class="badge d" id="bPv">--</span></div><div class="tile-v vd" id="tvPv">--<span class="u">W</span></div></div>
+  <div class="tile" id="tBat"><div class="tile-lbl">Battery <span class="badge d" id="bBat">--</span></div><div class="tile-v vd" id="tvBat">--<span class="u">W</span></div></div>
+  <div class="tile" id="tGrid"><div class="tile-lbl">Grid <span class="badge d" id="bGrid">--</span></div><div class="tile-v vd" id="tvGrid">--<span class="u">W</span></div></div>
+  <div class="tile" id="tHome"><div class="tile-lbl">Home <span class="badge d" id="bHome">--</span></div><div class="tile-v vd" id="tvHome">--<span class="u">W</span></div></div>
+</div>
+
+<!-- ── Details ── -->
+<hr class="divider">
+<div class="section-label">Battery &amp; Efficiency</div>
+<div class="strip reveal">
+  <div class="scell"><div class="scell-lbl">SOC</div><div class="scell-v" id="dSoc">-- <span class="u">%</span></div></div>
+  <div class="scell"><div class="scell-lbl">Voltage</div><div class="scell-v" id="dVolt">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">Current</div><div class="scell-v" id="dCurr">-- <span class="u">A</span></div></div>
+  <div class="scell"><div class="scell-lbl">Autarky</div><div class="scell-v vl" id="dAut">-- <span class="u">%</span></div></div>
+  <div class="scell"><div class="scell-lbl">Self-Consumption</div><div class="scell-v vl" id="dSelf">-- <span class="u">%</span></div></div>
+</div>
+
+<!-- ── PVI Section ── -->
+<hr class="divider">
+<div class="section-label">Inverter <span style="color:var(--muted)">PVI[0] · 10s</span></div>
+<div class="strip reveal" style="grid-template-columns:repeat(4,1fr)">
+  <div class="scell"><div class="scell-lbl">AC Power</div><div class="scell-v" id="pAcP">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">AC Voltage</div><div class="scell-v" id="pAcV">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">DC Power</div><div class="scell-v" id="pDcP">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">DC Voltage</div><div class="scell-v" id="pDcV">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">DC Current</div><div class="scell-v" id="pDcI">-- <span class="u">A</span></div></div>
+  <div class="scell"><div class="scell-lbl">Frequency</div><div class="scell-v" id="pFreq">-- <span class="u">Hz</span></div></div>
+</div>
+
+<!-- ── PM Section ── -->
+<hr class="divider">
+<div class="section-label">Grid Meter <span style="color:var(--muted)">PM[0] · 10s</span></div>
+<div class="strip reveal" style="grid-template-columns:repeat(3,1fr)">
+  <div class="scell"><div class="scell-lbl">Power L1</div><div class="scell-v" id="mPL1">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">Power L2</div><div class="scell-v" id="mPL2">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">Power L3</div><div class="scell-v" id="mPL3">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">Voltage L1</div><div class="scell-v" id="mVL1">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">Voltage L2</div><div class="scell-v" id="mVL2">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">Voltage L3</div><div class="scell-v" id="mVL3">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">Energy L1</div><div class="scell-v" id="mEL1">-- <span class="u">kWh</span></div></div>
+  <div class="scell"><div class="scell-lbl">Energy L2</div><div class="scell-v" id="mEL2">-- <span class="u">kWh</span></div></div>
+  <div class="scell"><div class="scell-lbl">Energy L3</div><div class="scell-v" id="mEL3">-- <span class="u">kWh</span></div></div>
+</div>
+
+<!-- ── DCDC Section ── -->
+<hr class="divider">
+<div class="section-label">DC Converter <span style="color:var(--muted)">DCDC[0] · 10s</span></div>
+<div class="strip reveal" style="grid-template-columns:repeat(3,1fr)">
+  <div class="scell"><div class="scell-lbl">Current</div><div class="scell-v" id="dcI">-- <span class="u">A</span></div></div>
+  <div class="scell"><div class="scell-lbl">Voltage</div><div class="scell-v" id="dcV">-- <span class="u">V</span></div></div>
+  <div class="scell"><div class="scell-lbl">Power</div><div class="scell-v" id="dcP">-- <span class="u">W</span></div></div>
+</div>
+
+<!-- ── EP Section ── -->
+<hr class="divider">
+<div class="section-label">Emergency Power</div>
+<div class="strip reveal" style="grid-template-columns:repeat(3,1fr)">
+  <div class="scell"><div class="scell-lbl">Ready for Switch</div><div class="scell-v" id="epReady">--</div></div>
+  <div class="scell"><div class="scell-lbl">Grid Connected</div><div class="scell-v" id="epGrid">--</div></div>
+  <div class="scell"><div class="scell-lbl">Island Grid</div><div class="scell-v" id="epIsland">--</div></div>
+</div>
+
+<!-- ── WB Section ── -->
+<hr class="divider">
+<div class="section-label">Wallbox <span style="color:var(--muted)">WB[0] · 10s</span></div>
+<div class="strip reveal" id="wbSection" style="grid-template-columns:repeat(4,1fr)">
+  <div class="scell"><div class="scell-lbl">Total Energy</div><div class="scell-v" id="wbEAll">-- <span class="u">kWh</span></div></div>
+  <div class="scell"><div class="scell-lbl">Solar Energy</div><div class="scell-v" id="wbESol">-- <span class="u">kWh</span></div></div>
+  <div class="scell"><div class="scell-lbl">Status</div><div class="scell-v" id="wbStat">--</div></div>
+  <div class="scell"><div class="scell-lbl">Mode</div><div class="scell-v" id="wbMode">--</div></div>
+  <div class="scell"><div class="scell-lbl">Power L1</div><div class="scell-v" id="wbPL1">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">Power L2</div><div class="scell-v" id="wbPL2">-- <span class="u">W</span></div></div>
+  <div class="scell"><div class="scell-lbl">Power L3</div><div class="scell-v" id="wbPL3">-- <span class="u">W</span></div></div>
+</div>
+
+<!-- ── SYS Section ── -->
+<hr class="divider">
+<div class="section-label">System</div>
+<div style="display:flex;gap:8px;margin-bottom:.5rem">
+  <button class="exp-btn" style="background:var(--red)" onclick="sysReboot()">Reboot System</button>
+  <button class="exp-btn" style="background:var(--amber);color:#000" onclick="sysRestart()">Restart Application</button>
+</div>
+<div class="exp-result" id="sysResult" style="display:none"></div>
+
+<div class="foot">e3dc-connector &middot; <a href="/architecture/">RSCP over Akka.Streams</a></div>
+</div><!-- end tab-dashboard -->
+
+<!-- ── History Tab ── -->
+<div class="tab-pane" id="tab-history">
+  <div class="hist-controls">
+    <button class="hist-nav" onclick="histStep(-1)" title="Previous">&larr;</button>
+    <input class="hist-date-btn" id="histDate" readonly placeholder="Pick date">
+    <button class="hist-nav" onclick="histStep(1)" title="Next">&rarr;</button>
+    <button class="hist-quick" onclick="histGoTo(0)">Today</button>
+    <button class="hist-quick" onclick="histGoTo(-1)">Yesterday</button>
+    <div class="hist-radio">
+      <label><input type="radio" name="histPeriod" value="day" checked>Day</label>
+      <label><input type="radio" name="histPeriod" value="week">Week</label>
+      <label><input type="radio" name="histPeriod" value="month">Month</label>
+      <label><input type="radio" name="histPeriod" value="year">Year</label>
+    </div>
+    <button class="exp-btn" onclick="sendHistoryQuery()">Query</button>
+  </div>
+  <div class="chart-box" style="min-height:300px">
+    <div class="chart-head">
+      <div class="section-label" style="margin:0" id="histTitle">Energy History</div>
+      <div class="chart-leg">
+        <div class="chart-li cpv">Solar</div>
+        <div class="chart-li cbat">Battery In</div>
+        <div class="chart-li cgrid">Grid In</div>
+        <div class="chart-li chome">Consumption</div>
+      </div>
+    </div>
+    <div class="chart-area" style="height:250px"><canvas id="histChart"></canvas></div>
+  </div>
+  <div class="hist-result" id="histResult" style="display:none"></div>
+</div>
+
+<!-- ── Explorer Tab ── -->
+<div class="tab-pane" id="tab-explorer">
+  <div class="section-label" style="display:flex;justify-content:space-between;align-items:center">
+    Live Tags <span id="expTick" style="color:var(--muted);font-size:.6rem"></span>
+  </div>
+  <div class="exp-tree" id="expTree">Waiting for data...</div>
+</div>
+
+<!-- ── Request Builder Tab ── -->
+<div class="tab-pane" id="tab-builder">
+  <div class="wb-layout">
+    <!-- Left: Tag Browser -->
+    <div class="wb-panel" id="wbBrowser">
+      <div class="wb-panel-header">Tag Browser</div>
+      <input class="wb-search" id="wbSearch" type="text" placeholder="Search tags...">
+      <div id="wbTree"></div>
+    </div>
+    <!-- Center: Request Composer -->
+    <div class="wb-panel" id="wbComposer">
+      <div class="wb-panel-header">Request Composer</div>
+      <div id="wbRequest"><div class="wb-empty">Click tags in the browser to compose a request</div></div>
+      <div class="wb-actions">
+        <button class="wb-btn" id="wbSend" disabled>Send</button>
+        <button class="wb-btn secondary" id="wbClear">Clear</button>
+      </div>
+    </div>
+    <!-- Right: Response Viewer -->
+    <div class="wb-panel" id="wbResponse">
+      <div class="wb-panel-header">Response</div>
+      <div id="wbResult"><div class="wb-empty">Send a request to see the response</div></div>
+    </div>
+  </div>
+  <div class="wb-detail" id="wbDetail"></div>
+</div>
+
+</div><!-- end shell -->
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
