@@ -66,4 +66,26 @@ public sealed class DocsExampleTests : ActorSystemTest
 
         Assert.Equal("hello", await echo.Soon());
     }
+
+    // The first example of docs/guide/polling.md. Keep both in sync.
+    [Fact]
+    public async Task The_polling_example_works_against_a_fake_device()
+    {
+        var device = new FakeDevice();
+        device.Accept();
+        await using var connection = PatchbayConnection.Open(System, "192.168.1.50", 7, EchoProtocol.Create(),
+            new ConnectionOptions { Transport = device.Transport });
+        var tracker = new RequestTracker<int, Request, Reply>(connection, r => r.Id, e => e.Id);
+
+        await using var status = connection.Poll(
+            TimeSpan.FromSeconds(2),
+            ct => tracker.SendAsync(new Request(1, "status"), cancellationToken: ct));
+
+        Assert.Equal("1:status\n", await device.ReceiveStringAsync().Soon());
+        device.Send("1:on\n");
+
+        var result = await status.Results.ReadAsync().Soon();
+        Assert.True(result.Succeeded);
+        Assert.Equal("on", result.Value!.Text);
+    }
 }

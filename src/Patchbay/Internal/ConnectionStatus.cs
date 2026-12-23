@@ -8,8 +8,12 @@ internal sealed class ConnectionStatus(string endpoint)
     private readonly Lock _lock = new();
     private readonly Channel<ConnectionState> _changes = Channel.CreateBounded<ConnectionState>(
         new BoundedChannelOptions(64) { FullMode = BoundedChannelFullMode.DropOldest, SingleWriter = true });
+    private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Exception? _error;
+
+    /// <summary>Completes when the state becomes closed.</summary>
+    public Task Closed => _closed.Task;
 
     public string Endpoint { get; } = endpoint;
 
@@ -41,6 +45,10 @@ internal sealed class ConnectionStatus(string endpoint)
         }
 
         changed.TrySetResult();
+        if (state == ConnectionState.Closed)
+        {
+            _closed.TrySetResult();
+        }
     }
 
     public async Task WaitUntilConnectedAsync(CancellationToken cancellationToken)

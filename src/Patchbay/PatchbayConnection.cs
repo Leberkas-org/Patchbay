@@ -122,6 +122,9 @@ public sealed class PatchbayConnection<TCommand, TEvent> : IPatchbayConnection<T
     /// <summary>Completes when the connection's stream has stopped.</summary>
     internal Task Completion { get; }
 
+    /// <summary>Completes when the state becomes <see cref="ConnectionState.Closed"/>.</summary>
+    internal Task Closed => _status.Closed;
+
     /// <summary>Commands written but not yet taken by the stream.</summary>
     internal int QueuedCommands => _commands.Reader.Count;
 

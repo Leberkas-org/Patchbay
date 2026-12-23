@@ -36,6 +36,7 @@ export default withLikeC4({ likec4: { source: './modbus/likec4' } }, defineConfi
             { text: 'Connections', link: '/guide/connections' },
             { text: 'Building a protocol', link: '/guide/building-a-protocol' },
           ],
+            { text: 'Polling', link: '/guide/polling' },
         },
       ],
       '/eiscp/': [

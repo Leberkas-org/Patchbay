@@ -69,7 +69,20 @@ internal sealed class ConnectionStage<TCommand, TEvent>(
                     Complete(stage._toProtocol); // after anything still being emitted
                 });
 
-            SetHandler(stage._toProtocol, onPull: DoNothing); // commands are emitted; see PullCommands
+            // Commands are emitted; see PullCommands. A protocol that fails cancels this outlet with its error before the
+            // failure reaches the events side, so keep the error: it is what closes the connection.
+            SetHandler(stage._toProtocol, onPull: DoNothing, onDownstreamFinish: cause =>
+            {
+                if (cause is SubscriptionWithCancelException.NonFailureCancellation)
+                {
+                    CompleteStage();
+                }
+                else
+                {
+                    Fail(cause as PatchbayConnectionException
+                         ?? new PatchbayConnectionException(stage.Status.Endpoint, cause.Message, cause));
+                }
+            });
 
             SetHandler(stage._fromBelow,
                 onPush: () =>
